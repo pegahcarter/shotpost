@@ -16,7 +16,7 @@ def font(size, language="en"):
 
     try:
         match = ["fc-match", "-f", "%{file}", f"sans:bold:lang={language}"]
-        names = [subprocess.run(match, capture_output=True, text=True).stdout]
+        names = [subprocess.run(match, capture_output=True, encoding="utf-8", errors="replace").stdout]
     except FileNotFoundError:  # no fontconfig, as on most Macs and on Windows
         names = []
     for name in [*names, "Arial Bold.ttf", "arialbd.ttf"]:

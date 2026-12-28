@@ -28,12 +28,13 @@ def test_a_good_model_is_not_downloaded_again(model, monkeypatch):
     assert person.pose_model() == model
 
 
-def test_a_missing_system_library_is_named():
-    class Vision:
-        class PoseLandmarker:
-            @staticmethod
-            def create_from_options(_):
-                raise OSError("libEGL.so.1: cannot open shared object file")
+def test_a_missing_system_library_is_named(model, monkeypatch):
+    vision = pytest.importorskip("mediapipe.tasks.python.vision")
+
+    def fail(_):
+        raise OSError("libEGL.so.1: cannot open shared object file")
+
+    monkeypatch.setattr(vision.PoseLandmarker, "create_from_options", fail)
 
     with pytest.raises(Problem, match="libEGL.so.1.*apt install libegl1"):
-        person.pose_finder(Vision, None)
+        person.pose_finder()

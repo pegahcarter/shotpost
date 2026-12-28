@@ -37,7 +37,7 @@ class Kept:
             old = result.exists() and (clip.exists() or not makes_clip)
             if not old:
                 save(result, json.dumps(make(clip)).encode())
-            return json.loads(result.read_text()), clip, old
+            return json.loads(result.read_text("utf-8")), clip, old
 
     def drop_unused(self):
         for path in self.folder.iterdir():
@@ -48,7 +48,7 @@ class Kept:
 def source(path):
     """What identifies a source clip and the code that fits it."""
     info = path.stat()
-    return [path.name, info.st_size, info.st_mtime_ns, *(pathlib.Path(m.__file__).read_text() for m in FITTING)]
+    return [path.name, info.st_size, info.st_mtime_ns, *(pathlib.Path(m.__file__).read_text("utf-8") for m in FITTING)]
 
 
 def fitted(kept, path, item, out):

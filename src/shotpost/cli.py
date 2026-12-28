@@ -3,6 +3,7 @@
 import argparse
 import datetime
 import pathlib
+import sys
 
 from . import __version__
 from .errors import one_line
@@ -76,6 +77,10 @@ def sites(args):
 
 
 def setup(args):
+    if not args.site:
+        from .ready import get_ready
+
+        return get_ready()
     from .posting.send import chosen
 
     [site] = chosen([args.site])
@@ -160,8 +165,8 @@ def parser():
 
     command("sites", sites, "list the sites you can post to")
 
-    p = command("setup", setup, "sign in to a site")
-    p.add_argument("site")
+    p = command("setup", setup, "get this computer ready, or sign in to a site")
+    p.add_argument("site", nargs="?", help="see shotpost sites; without it, check and download what editing needs")
 
     p = command("post", post, "post a finished video, after you confirm")
     p.add_argument("project", type=file_path)
@@ -173,5 +178,7 @@ def parser():
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows would stop at an emoji when the output goes to another program
+        stream.reconfigure(encoding="utf-8", errors="replace")
     args = parser().parse_args()
     one_line(lambda: args.run(args))

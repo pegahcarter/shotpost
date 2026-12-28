@@ -5,7 +5,7 @@ description: Use when someone wants phone clips turned into a short vertical vid
 
 # Edit and post short videos with shotpost
 
-shotpost is a command line tool. Check that it is there with `shotpost --version`; if not, follow the Install section of its README. It needs ffmpeg.
+shotpost is a command line tool. Check that it is there with `shotpost --version`; if not, follow the Install section of its [README](https://github.com/pegahcarter/shotpost#install). `shotpost setup` says what this computer still lacks.
 
 ## Make a video
 

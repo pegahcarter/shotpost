@@ -11,6 +11,8 @@ keywords = ["video", "ffmpeg", "captions", "reels", "shorts", "tiktok", "kdenliv
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Topic :: Multimedia :: Video :: Non-Linear Editor",
 ]
@@ -44,3 +46,4 @@ ignore = ["B023", "B904", "B905", "E501"]  # the formatter sets line lengths; B0
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+faulthandler_timeout = 120  # shows where a test hangs

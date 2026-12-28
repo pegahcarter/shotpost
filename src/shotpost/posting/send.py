@@ -27,7 +27,7 @@ class Record:
 
     def __init__(self, project):
         self.file = project / "posted.json"
-        self.sites = json.loads(self.file.read_text()) if self.file.exists() else {}
+        self.sites = json.loads(self.file.read_text("utf-8")) if self.file.exists() else {}
 
     def note(self, name, text):
         """text is what is known about the post, or None if there is none."""
@@ -60,7 +60,7 @@ def text_for(project, site):
     path = next((p for p in (project / f"post.{site.name}.txt", project / "post.txt") if p.exists()), None)
     if not path:
         raise Problem(f"{project / 'post.txt'} is missing. Write it, or run: shotpost text {project}")
-    text = without_notes(path.read_text(encoding="utf-8"))
+    text = without_notes(path.read_text("utf-8-sig"))
     if not text:
         raise Problem(f"{path} is empty")
     return text

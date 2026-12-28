@@ -2,8 +2,14 @@
 
 import http.server
 import json
+import os
 import re
 import urllib.parse
+
+
+def only_mine(path):
+    """Whether nobody else can read path. Windows has no such mode; it keeps others out of the whole home folder."""
+    return os.name == "nt" or path.stat().st_mode & 0o077 == 0
 
 
 class Fake:

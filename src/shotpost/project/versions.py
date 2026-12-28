@@ -31,7 +31,7 @@ def next_version(project):
         if beside(build, ".old").exists() and not build.exists():  # a build stopped between its two renames
             beside(build, ".old").rename(build)
         record = build / RECORD
-        left, name = record.read_text().split(maxsplit=1) if record.exists() else ("", "")
+        left, name = record.read_text("utf-8").split(maxsplit=1) if record.exists() else ("", "")
         file = project / name
         if not file.is_file():  # nothing plays this build folder yet
             file = project / f"{project.resolve().name}{tail}.kdenlive"
@@ -55,6 +55,6 @@ def replacing(file, build):
     part.rename(build)
     (build / file.name).replace(file)
     shutil.copy2(build / "captions.srt", captions_of(file))
-    (build / RECORD).write_text(f"{fingerprint(file)} {file.name}")
+    (build / RECORD).write_text(f"{fingerprint(file)} {file.name}", "utf-8")
     if old.exists():
         shutil.rmtree(old)

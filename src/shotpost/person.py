@@ -86,7 +86,14 @@ def subject(points, half):
     return best, best, best
 
 
-def pose_finder(vision, options):
+def pose_finder():
+    try:
+        from mediapipe.tasks.python import BaseOptions, vision
+    except ImportError:
+        raise missing("Following a person (or set a fixed crop)", "person")
+    options = vision.PoseLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=str(pose_model())), running_mode=vision.RunningMode.VIDEO
+    )
     with quiet():
         try:
             return vision.PoseLandmarker.create_from_options(options)
@@ -98,18 +105,12 @@ def pose_finder(vision, options):
 def sightings(path, half):
     """([second], [(lowest, best, highest)], number of frames looked at) for the frames that show a person.
     half is half the crop's width as a share of the picture's."""
-    try:
-        import mediapipe as mp
-        import numpy as np
-        from mediapipe.tasks.python import BaseOptions, vision
-    except ImportError:
-        raise missing("Following a person (or set a fixed crop)", "person")
+    finder, times, found, count = pose_finder(), [], [], 0
+    import mediapipe as mp  # after pose_finder, which says so when it is not installed
+    import numpy as np
+
     w, h = shape(path)
     sw, sh = SAMPLE_W, round(SAMPLE_W * h / w)
-    options = vision.PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=str(pose_model())), running_mode=vision.RunningMode.VIDEO
-    )
-    finder, times, found, count = pose_finder(vision, options), [], [], 0
     reader = subprocess.Popen(
         [
             "ffmpeg",

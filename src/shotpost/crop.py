@@ -115,7 +115,7 @@ def upright(path, crop, out):
     with tempfile.TemporaryDirectory() as tmp:
         video = f"scale={wide}:{H}:flags=lanczos,"
         if commands:
-            (pathlib.Path(tmp) / "moves.txt").write_text(commands)
+            (pathlib.Path(tmp) / "moves.txt").write_text(commands, "utf-8")
             video += "sendcmd=f=moves.txt,"
         ffmpeg(
             "-i",

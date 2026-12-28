@@ -20,13 +20,13 @@ WARN_DAYS = 7  # say so when a sign-in has this many days left
 def save(name, value):
     files.CONFIG.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd = os.open(files.CONFIG / f"{name}.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(value, f)
 
 
 def saved(name):
     path = files.CONFIG / f"{name}.json"
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
 
 
 def load(site):
@@ -79,8 +79,11 @@ def browser_code(url, params, port=0, host="127.0.0.1", path=""):
         def log_message(self, *_):
             pass
 
+    class Server(http.server.HTTPServer):
+        allow_reuse_address = os.name != "nt"  # on Windows it would share the port with a program that has it already
+
     try:
-        server = http.server.HTTPServer(("127.0.0.1", port), Handler)
+        server = Server(("127.0.0.1", port), Handler)
     except OSError as e:
         raise Problem(f"port {port} on this computer is in use ({e}). Close the program that uses it and try again")
     with server:
