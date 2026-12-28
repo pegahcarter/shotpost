@@ -9,7 +9,7 @@ from ..web import call, form, wait_for
 class Facebook(Site):
     name = "facebook"
     about = "public, right away"
-    limits = Limits(shortest=3, seconds=90)
+    limits = Limits(shortest=3, seconds=90, only_vertical=True)
 
     def setup(self):
         _, _, pages = meta.sign_in("name,access_token")

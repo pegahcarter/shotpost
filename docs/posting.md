@@ -47,13 +47,15 @@ Sign-ins are kept in `~/.config/shotpost`, in files only you can read. You make 
 | --- | --- | --- | --- |
 | YouTube | 5,000 bytes | | Until you end it, or 7 days while the Google app is in Testing |
 | Instagram | 2,200 characters, 5 hashtags, 20 @ names | 3 seconds to 15 minutes, 300 MB | 60 days |
-| Facebook | | 3 to 90 seconds | |
+| Facebook | | Vertical, 3 to 90 seconds | |
 | TikTok | You add it in the app | 10 minutes, 4 GB | 365 days |
 | LinkedIn | 3,000 characters | 3 seconds to 30 minutes, 500 MB | 60 days |
 | Bluesky | 300 characters | 10 minutes, 300 MB | Until you remove the app password |
 | Mastodon | What the server says | What the server says | Until you remove the app |
 
-YouTube gets the file as you rendered it. Google gives [1080p as the most for a Short](https://support.google.com/youtube/answer/10059070), so try a larger one with a private video first. The others get a copy as H.264 and AAC, at most 1080 pixels wide, or 2160 for TikTok. It keeps the frame rate, and is made without encoding again if the file already fits.
+YouTube gets the file as you rendered it. Google gives [1080p as the most for a Short](https://support.google.com/youtube/answer/10059070), so try a larger one with a private video first. The others get a copy as H.264 and AAC, with a short side of at most 1080 pixels, or 2160 for TikTok. It keeps the frame rate, and is made without encoding again if the file already fits.
+
+Every site but Facebook takes a horizontal video too, and shotpost stops before it sends one there. Instagram recommends 9:16, because anything else can be [cropped or get blank space](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media).
 
 ## Setting up
 

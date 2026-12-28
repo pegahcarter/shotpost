@@ -4,10 +4,12 @@ import subprocess
 
 from .errors import Problem
 
-# All of these are for a video 1080 wide, and grow with it.
+# All of these are for a 1080p video, and grow with it.
 SIZES = 72, 58, 34  # the heading, the text under it and any small print
-TOP, WIDEST = 170, 900
-CAPTION_SIZE, CAPTION_EDGE, CAPTION_BOTTOM = 72, 6, 667  # about where the captions of the Kdenlive project are
+TOP = {False: 170, True: 80}  # by whether the video is horizontal
+CAPTION_SIZE, CAPTION_EDGE = 72, 6
+CAPTION_BOTTOM = {False: 667, True: 90}  # as in the Kdenlive project; the apps cover the bottom of a vertical video
+WIDEST = 5 / 6  # of the width of the video
 
 
 def font(size, language="en"):
@@ -52,7 +54,7 @@ def caption(path, text, fmt, language="en"):
     from PIL import Image, ImageDraw
 
     face, edge = font(round(CAPTION_SIZE * fmt.scale), language), round(CAPTION_EDGE * fmt.scale)
-    lines = wrap(ImageDraw.Draw(Image.new("RGBA", (1, 1))), text, face, WIDEST * fmt.scale)
+    lines = wrap(ImageDraw.Draw(Image.new("RGBA", (1, 1))), text, face, WIDEST * fmt.width)
     text = "\n".join(lines)
     left, top, right, bottom = ImageDraw.Draw(Image.new("RGBA", (1, 1))).multiline_textbbox(
         (0, 0), text, font=face, align="center", stroke_width=edge
@@ -63,20 +65,20 @@ def caption(path, text, fmt, language="en"):
         (1 - left, 1 - top), text, font=face, align="center", fill="white", stroke_width=edge, stroke_fill="black"
     )
     img.save(path)
-    return (fmt.width - size[0]) // 2, fmt.height - round(CAPTION_BOTTOM * fmt.scale) - size[1]
+    return (fmt.width - size[0]) // 2, fmt.height - round(CAPTION_BOTTOM[fmt.horizontal] * fmt.scale) - size[1]
 
 
-def card(path, text, color, background, fmt, top=TOP, larger=1):
+def card(path, text, color, background, fmt, top=None, larger=1):
     """Write a transparent picture with text from `top` down. " | " in text ends the heading and each part after it."""
     from PIL import Image, ImageDraw
 
     img, scale = Image.new("RGBA", (fmt.width, fmt.height), (0, 0, 0, 0)), fmt.scale
-    draw, middle, y = ImageDraw.Draw(img), fmt.width / 2, top * scale
+    draw, middle, y = ImageDraw.Draw(img), fmt.width / 2, (top or TOP[fmt.horizontal]) * scale
     edge = round(3 * scale)
     for n, part in enumerate(part.strip() for part in text.split("|")):
         size = round(SIZES[min(n, len(SIZES) - 1)] * larger * scale)
         face, step = font(size), int(size * 1.3)
-        lines = wrap(draw, part, face, WIDEST * scale)
+        lines = wrap(draw, part, face, WIDEST * fmt.width)
         half = max(draw.textlength(line, font=face) for line in lines) / 2 + 30 * scale
         draw.rounded_rectangle(
             (middle - half, y - 14 * scale, middle + half, y + step * len(lines) + 8 * scale),

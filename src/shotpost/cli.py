@@ -60,7 +60,14 @@ def text(args):
 def fit(args):
     from .montage import montage
 
-    montage(args.plan, args.out, Format(RESOLUTIONS[args.resolution], args.fps), args.total, args.music, args.on_beat)
+    montage(
+        args.plan,
+        args.out,
+        Format(RESOLUTIONS[args.resolution], args.fps, args.horizontal),
+        args.total,
+        args.music,
+        args.on_beat,
+    )
 
 
 def vertical(args):
@@ -162,6 +169,7 @@ def parser():
     )
     p.add_argument("--on-beat", type=int, default=2, metavar="N", help="with --music: cut on every Nth beat (2)")
     video_format(p, "frames a second")
+    p.add_argument("--horizontal", action="store_true", help="16:9 instead of 9:16")
     p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("fitted"), metavar="FOLDER")
 
     p = command("vertical", vertical, "make vertical copies of wide clips and of photos")

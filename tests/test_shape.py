@@ -7,7 +7,7 @@ from shotpost import fit, media, person
 def followed(monkeypatch):
     """The clips the person finder was asked about; it always puts the person at the left edge."""
     asked = []
-    monkeypatch.setattr(person, "follow", lambda path: asked.append(path) or [(0.0, 0.0)])
+    monkeypatch.setattr(person, "follow", lambda path, fmt: asked.append(path) or [(0.0, 0.0)])
     return asked
 
 

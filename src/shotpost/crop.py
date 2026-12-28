@@ -1,4 +1,4 @@
-"""Vertical clips from photos and from clips wider than 9:16."""
+"""Clips in the shape of the video, from photos and from clips that are wider."""
 
 import io
 import itertools
@@ -7,10 +7,11 @@ import tempfile
 
 from . import person
 from .errors import Problem, missing
-from .media import PHOTO, PHOTO_SECONDS, VIDEO, ffmpeg, is_photo, shape, too_wide
+from .media import PHOTO, PHOTO_SECONDS, VIDEO, ffmpeg, is_photo, shape, too_tall, too_wide
 from .shotlist import place
 
 MOVES_PER_SECOND = 60
+BLUR = 40  # pixels in a 1080p video
 
 
 def open_photo(path):
@@ -32,12 +33,17 @@ def open_photo(path):
 
 
 def still(path, seconds, crop, out, fmt):
-    """Write a photo as a silent vertical clip, cropped to fill the frame."""
-    from PIL import Image, ImageOps
+    """Write a photo as a silent clip that fills the frame, or whole over a blurred copy of itself if it is too tall."""
+    from PIL import Image, ImageFilter, ImageOps
 
     share, frames = place(path, crop), round(seconds * fmt.fps)
     size, middle = (fmt.width, fmt.height), (0.5 if share is None else share, 0.5)
-    img = ImageOps.fit(open_photo(path), size, Image.Resampling.LANCZOS, centering=middle)
+    photo = open_photo(path)
+    img = ImageOps.fit(photo, size, Image.Resampling.LANCZOS, centering=middle)
+    if too_tall(photo.size, fmt):
+        whole = ImageOps.contain(photo, size, Image.Resampling.LANCZOS)
+        img = img.filter(ImageFilter.GaussianBlur(BLUR * fmt.scale))
+        img.paste(whole, ((size[0] - whole.width) // 2, 0))
     with tempfile.TemporaryDirectory() as tmp:
         frame = pathlib.Path(tmp) / "photo.png"
         img.save(frame)
@@ -95,8 +101,8 @@ def moves(spots, left):
     return lines
 
 
-def upright(path, crop, out, fmt):
-    """Write a 9:16 copy of a wider clip with its length, frame rate and sound kept. Returns a note."""
+def narrow(path, crop, out, fmt):
+    """Write a copy of a wider clip in the shape of fmt, with its length, frame rate and sound kept. Returns a note."""
     (w, h), width, height = shape(path), fmt.width, fmt.height
     wide = max(round(w * height / h / 2) * 2, width)
 
@@ -107,7 +113,7 @@ def upright(path, crop, out, fmt):
     if share is not None:
         first = round((wide - width) * share)
     else:
-        spots = person.follow(path)
+        spots = person.follow(path, fmt)
         if not spots:
             note, spots = "nobody in view, cropped to the middle; set crop to move it", [(0.0, 0.5)]
         first, commands = left(spots[0][1]), moves(spots, left)
@@ -156,7 +162,7 @@ def make_vertical(sources, crop, folder, fmt):
     for path in clips:
         if not path.exists():
             raise Problem(f"{path} does not exist")
-        if not is_photo(path) and not too_wide(path):
+        if not is_photo(path) and not too_wide(path, fmt):
             print(f"{path.name}: already 9:16 or narrower, skipped")
             continue
         # a Live Photo is a picture and a video with the same name
@@ -171,5 +177,5 @@ def make_vertical(sources, crop, folder, fmt):
             still(path, PHOTO_SECONDS, crop, out, fmt)
             note = f"photo, {PHOTO_SECONDS}s"
         else:
-            note = upright(path, crop, out, fmt) or "done"
+            note = narrow(path, crop, out, fmt) or "done"
         print(f"{out}: {note}", flush=True)

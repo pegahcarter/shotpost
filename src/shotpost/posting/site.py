@@ -30,8 +30,9 @@ class Limits:
     seconds: float | None = None
     shortest: float = 0
     bytes: int | None = None
+    only_vertical: bool = False
 
-    def problems(self, text, seconds, size):
+    def problems(self, text, seconds, size, shape):
         """What is over a limit, in words."""
         counts = [
             (self.characters, len(text), "characters"),
@@ -48,6 +49,8 @@ class Limits:
         ]
         if seconds < self.shortest:
             found.append(f"needs {self.shortest:g} seconds of video and it has {seconds:.1f}")
+        if self.only_vertical and shape[0] >= shape[1]:
+            found.append("takes only vertical video")
         return found
 
 

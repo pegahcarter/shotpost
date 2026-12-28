@@ -1,10 +1,10 @@
 # shotpost
 
-shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and renders the finished video. It also writes a [Kdenlive](https://kdenlive.org) project, for changes by hand. Then it can post the result to seven sites.
+shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops clips that are too wide around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and renders the finished video. It also writes a [Kdenlive](https://kdenlive.org) project, for changes by hand. Then it can post the result to seven sites.
 
 Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips leave it only when you post a video or use a cloud folder.
 
-> **Early version.** Videos are vertical, from 720p to 4K and from 24 to 60 frames a second. It is tested on Linux, macOS and Windows with made-up clips, and with real footage only on Linux. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
+> **Early version.** Videos are vertical or horizontal, from 720p to 4K and from 24 to 60 frames a second. It is tested on Linux, macOS and Windows with made-up clips, and with real footage only on Linux. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
 
 ## Install
 
@@ -63,7 +63,7 @@ Edit the drafts first. `post` checks every sign-in, the length of the text and t
 | --- | --- |
 | YouTube | Public, unlisted, private or scheduled |
 | Instagram | A public Reel, from a professional account |
-| Facebook | A public Reel on a Page, up to 90 seconds |
+| Facebook | A public Reel on a Page, vertical and up to 90 seconds |
 | TikTok | A draft in your TikTok inbox, which you publish in the app |
 | LinkedIn | A public post on your profile |
 | Bluesky | A public post |

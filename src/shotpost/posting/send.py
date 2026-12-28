@@ -8,7 +8,7 @@ import tempfile
 
 from ..errors import Problem
 from ..files import need_files, save
-from ..media import duration
+from ..media import duration, shape
 from . import accounts
 from .site import UNSURE, Post
 from .sites import SITES
@@ -87,13 +87,12 @@ def still_to_do(sites, project, record):
 
 
 def check_limits(posts):
-    seconds = {}
-    over = []
+    facts, over = {}, []
     for site, post in posts:
-        length = seconds.setdefault(post.video, duration(post.video))
-        over += [
-            f"{site.name} {problem}" for problem in site.limits.problems(post.text, length, post.video.stat().st_size)
-        ]
+        video = post.video
+        if video not in facts:
+            facts[video] = duration(video), video.stat().st_size, shape(video)
+        over += [f"{site.name} {problem}" for problem in site.limits.problems(post.text, *facts[video])]
     if over:
         raise Problem(f"nothing was posted: {'; '.join(over)}. A shorter text for one site can go in post.SITE.txt")
 
