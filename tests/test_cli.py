@@ -52,6 +52,20 @@ def test_a_missing_package_says_what_to_install(monkeypatch, tmp_path):
             work()
 
 
+def test_a_speech_model_that_can_not_be_had_is_named(monkeypatch):
+    from shotpost import words
+
+    whisper = pytest.importorskip("faster_whisper")
+
+    def fail(*_, **__):
+        raise ConnectionError("no network\nmore about it")
+
+    monkeypatch.setattr(whisper, "WhisperModel", fail)
+    monkeypatch.setattr(words, "_models", {})
+    with pytest.raises(Problem, match=r"speech model small.en \(no network\)"):
+        words.speech_model("small.en")
+
+
 def test_other_code_can_catch_a_problem_and_go_on(tmp_path):
     with pytest.raises(Problem, match="gone.mp4"):
         media.duration(tmp_path / "gone.mp4")

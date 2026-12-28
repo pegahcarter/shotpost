@@ -6,7 +6,7 @@ import shutil
 
 from .errors import Problem
 from .files import save
-from .person import pose_finder
+from .person import pose_finder, quiet
 from .settings import Settings
 from .system import how_to_install
 from .words import speech_model
@@ -49,7 +49,9 @@ def get_ready():
         print(f"{'OK      ' if installed(extra) else 'LEFT OUT'} {extra}: {use}")
     if installed("person"):
         print("Checking the person finder. The first time, this downloads 9 MB")
-        pose_finder().close()
+        finder = pose_finder()
+        with quiet():
+            finder.close()
     if installed("speech"):
         name = Settings().speech_model
         print(f"Checking the speech model {name}. The first time, this downloads about half a gigabyte")

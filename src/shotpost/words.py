@@ -4,7 +4,7 @@ import difflib
 import re
 import threading
 
-from .errors import missing
+from .errors import Problem, missing
 
 _models, _loading = {}, threading.Lock()
 
@@ -17,7 +17,11 @@ def speech_model(name):
                 from faster_whisper import WhisperModel
             except ImportError:
                 raise missing("Turning speech into text", "speech")
-            _models[name] = WhisperModel(name, device="cpu", compute_type="int8")
+            try:
+                _models[name] = WhisperModel(name, device="cpu", compute_type="int8")
+            except Exception as e:  # the download fails in many ways, each with its own kind of error
+                reason = (str(e).strip() or type(e).__name__).splitlines()[0]
+                raise Problem(f"could not get the speech model {name} ({reason}). Check its name, or try again online")
         return _models[name]
 
 
