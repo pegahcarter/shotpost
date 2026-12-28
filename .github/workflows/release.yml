@@ -1,0 +1,27 @@
+name: release
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/shotpost/
+    permissions:
+      contents: read
+      id-token: write  # signs in to PyPI, which trusts this workflow, so no password is stored
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: test "v$(uv version --short)" = "$TAG"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+      - run: uv build
+      - run: uvx --python 3.13 --from dist/*.whl shotpost --version
+      - run: uv publish --trusted-publishing always
