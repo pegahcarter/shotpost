@@ -1,0 +1,46 @@
+[project]
+name = "raw2reel"
+version = "0.1.0"
+description = "Turn phone clips into finished short videos: fit, crop, caption, cut to the beat and post. No GPU, no paid services."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.14"  # onnxruntime, which finds speech, has no build for later ones
+dependencies = ["pillow>=11"]
+keywords = ["video", "ffmpeg", "captions", "reels", "shorts", "tiktok", "kdenlive"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Multimedia :: Video :: Non-Linear Editor",
+]
+
+[project.optional-dependencies]
+speech = ["faster-whisper>=1.2", "av<17"]  # captions and pauses; faster-whisper 1.2 breaks with av 17
+person = ["mediapipe>=0.10.20"]  # crops that follow a person
+beats = ["librosa>=0.11"]  # cuts on the beat of a song
+photos = ["pillow-heif>=0.20"]  # iPhone photos (HEIC)
+all = ["raw2reel[speech,person,beats,photos]"]
+
+[project.scripts]
+raw2reel = "raw2reel.cli:main"
+
+[project.urls]
+Source = "https://github.com/pegahcarter/raw2reel"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B023", "B904", "B905", "E501"]  # the formatter sets line lengths; B023: the functions made in a loop run before its next turn
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
