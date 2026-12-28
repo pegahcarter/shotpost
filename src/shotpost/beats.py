@@ -13,7 +13,8 @@ MAX_DRIFT = 0.04  # seconds a song's beats may wander from a steady tempo and st
 
 
 def beat_times(song):
-    """The song's beats in seconds, starting on the first beat of a bar (four beats to a bar are assumed).
+    """(the song's beats in seconds, how long the song is). They start on the first beat of a bar, and four beats to a bar
+    are assumed.
     A beat tracker alone can sit on the off-beats, or slip onto them partway, so the beats are laid on one steady grid
     and the bar is placed where the bass hits and the chords change. A song whose tempo drifts keeps the tracked beats."""
     try:
@@ -25,9 +26,10 @@ def beat_times(song):
         wav = pathlib.Path(tmp) / "song.wav"
         ffmpeg("-i", song, "-map", "0:a:0", wav)
         y, sr = librosa.load(wav)
+    length = len(y) / sr
     _, tracked = librosa.beat.beat_track(y=y, sr=sr, units="time")
     if len(tracked) < 16 or len(y) < 20 * sr:  # too little to measure a steady tempo in
-        return [float(b) for b in tracked]
+        return [float(b) for b in tracked], length
     hop = 128
     bands = np.log1p(20 * np.abs(librosa.stft(y, n_fft=512, hop_length=hop)))
     rises = np.maximum(0, np.diff(bands, axis=1, prepend=bands[:, :1]))
@@ -45,7 +47,7 @@ def beat_times(song):
         slope, first = np.polyfit(middles, phases, 1)
         drift = np.abs(phases - slope * middles - first).max() / (2 * np.pi) * half
         if drift > MAX_DRIFT:
-            return [float(b) for b in tracked]
+            return [float(b) for b in tracked], length
         half = 1 / (1 / half + slope / (2 * np.pi))
     turns = np.exp(-2j * np.pi * at / half)
     start = -np.angle(np.sum((hits - hits.mean()) * turns)) / (2 * np.pi) * half % half
@@ -66,13 +68,20 @@ def beat_times(song):
         return means / (means.sum() + 1e-9)
 
     bar = (int(np.argmax(share(changes) + share(thumps))) + 2) % 8
-    return [float(b) for b in grid[bar::2]]
+    return [float(b) for b in grid[bar::2]], length
 
 
-def snap(rows, base, beats, every):
-    """Set each row's seconds so that its end falls on the beat nearest the planned end.
+def repeated(beats, length, until):
+    """The beats of a song that starts over whenever it ends, to at least `until` seconds and a whole song more."""
+    return [b + n * length for n in range(int(until / length) + 2) for b in beats]
+
+
+def snap(rows, base, song, every):
+    """Set each row's seconds so that its end falls on the beat nearest the planned end. song is what beat_times returns,
+    and it starts over when the video is longer.
     Clips without speech use every Nth beat, counted from the first beat of a bar. Speech uses any beat, so its length
     changes as little as possible. A broll clip is not made longer than its footage while a beat fits inside it."""
+    beats, length = song
     planned, start = 0.0, 0
     for r in rows:
         planned += float(r["seconds"])
@@ -82,12 +91,13 @@ def snap(rows, base, beats, every):
             shortest = sum(e - s for s, e in speech(path, r.get("uncut"), r.get("remove"))) / MAX_TALK
         elif r["kind"] == "broll" and not is_photo(path):
             longest = duration(path) - number(r, "from", 0)
-        frames = [round(b * FPS) for b in (beats if r["kind"] == "talk" else beats[::every])]
+        on = beats if r["kind"] == "talk" else beats[::every]
+        frames = [round(b * FPS) for b in repeated(on, length, max(planned, start / FPS + shortest))]
         usable = [f for f in frames if f - start >= shortest * FPS]
         usable = [f for f in usable if f - start <= longest * FPS] or usable[:1]
         if usable:
             end = min(usable, key=lambda f: abs(f - planned * FPS))
         else:
             end = start + round(float(r["seconds"]) * FPS)
-            print(f"{r['file']}: song has no beat left, cut not snapped")
+            print(f"{r['file']}: no beat found in the song, cut not snapped")
         r["seconds"], start = (end - start) / FPS, end

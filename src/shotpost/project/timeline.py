@@ -70,7 +70,7 @@ def voice_track(src, out):
 
 
 def music_track(src, voices, frames, out):
-    """Song trimmed to the video, turned down wherever someone is speaking. voices, [(file, start frame)], may be empty."""
+    """Song repeated or trimmed to the length of the video, turned down wherever someone is speaking. voices, [(file, start frame)], may be empty."""
     inputs, delayed = ["-stream_loop", "-1", "-i", src], ""
     for i, (path, start) in enumerate(voices, 1):
         inputs += ["-i", path]

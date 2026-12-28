@@ -38,7 +38,7 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 
 **Captions.** The first use downloads a speech model. If what was said is close to the script, the captions use the script's words. If not, they use what was heard, and the build prints a `CHECK` line. Read every caption before you export.
 
-**Music.** `--music SONG` turns the song down under speech. `--on-beat` ends shots on the first and third beat of each bar, `--on-beat 4` only on the first, and `--on-beat 1` on any. This assumes four beats to a bar. `--opening SOUND` plays a short sound at the start.
+**Music.** `--music SONG` turns the song down under speech. `--on-beat` ends shots on the first and third beat of each bar, `--on-beat 4` only on the first, and `--on-beat 1` on any. This assumes four beats to a bar. A song shorter than the video starts again from the beginning, and so do its beats. `--opening SOUND` plays a short sound at the start.
 
 ## Settings
 

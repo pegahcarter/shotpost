@@ -24,7 +24,8 @@ def share_rest(rows, total):
 
 
 def join(clips, music, out):
-    """Write the clips one after the other to out, with the song under them if there is one."""
+    """Write the clips one after the other to out, with the song under them if there is one.
+    A song shorter than the clips starts over."""
     listing = out.with_name("list.txt")
     listing.write_text("".join("file '{}'\n".format(str(p.absolute()).replace("'", r"'\''")) for p in clips))
     ffmpeg("-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", out)
@@ -33,6 +34,8 @@ def join(clips, music, out):
         ffmpeg(
             "-i",
             out,
+            "-stream_loop",
+            "-1",
             "-i",
             music,
             "-filter_complex",

@@ -29,12 +29,13 @@ def song(path, seconds):
 
 @pytest.mark.parametrize("name, seconds", [("song.m4a", 30), ("song.mp3", 30), ("song.wav", 8), ("song.m4a", 21)])
 def test_beats_of_any_format_and_length(tmp_path, name, seconds):
-    found = beats.beat_times(song(tmp_path / name, seconds))
+    found, length = beats.beat_times(song(tmp_path / name, seconds))
+    assert length == pytest.approx(seconds, abs=0.06)
     gaps = [b - a for a, b in zip(found, found[1:])]
     assert len(found) > seconds
     assert sorted(gaps)[len(gaps) // 2] == pytest.approx(0.5, abs=0.03)
 
 
 def test_the_first_beat_starts_a_bar(tmp_path):
-    first = beats.beat_times(song(tmp_path / "song.m4a", 40))[0]
+    first = beats.beat_times(song(tmp_path / "song.m4a", 40))[0][0]
     assert min(first % 2, 2 - first % 2) < 0.06
