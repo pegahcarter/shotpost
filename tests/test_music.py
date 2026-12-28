@@ -5,9 +5,8 @@ from shotpost.project import timeline
 def test_music_without_any_speech(project, make_clip):
     make_clip(project.raw / "a.mp4")
     song = make_clip(project.path / "song.mp4", 4, sound="sine=440:d=4,volume=4")
-    project.takes(("onions", "a.mp4"))
-    project.shots(dict(shot="onions", kind="broll", seconds=1.5))
-    project.build(music=song)
+    project.shots(dict(name="onions", kind="broll", seconds=1.5, clips=["a.mp4"]), music=song.name)
+    project.build()
     music = project.path / "build" / "music.wav"
     assert abs(media.duration(music) - 1.5) < 0.01
     assert not sound.pauses(music, 0.5)

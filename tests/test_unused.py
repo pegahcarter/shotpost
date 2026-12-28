@@ -1,3 +1,4 @@
+from shotpost import settings
 from shotpost.project import build, folder, importing
 
 
@@ -9,17 +10,15 @@ def test_import_names_the_files_it_cannot_read(tmp_path, make_clip, capsys):
 
 
 def test_build_names_every_clip_it_leaves_out(project, make_clip, capsys):
-    for name in "abcd":
+    for name in "abc":
         make_clip(project.raw / f"{name}.mp4", sound="sine=300:d=2")
-    project.takes(("onions", "a.mp4"), ("renamed", "b.mp4"), ("line1", "c.mp4"), ("line2", "d.mp4"))
     project.shots(
-        *(
-            dict(shot=s, kind=k)
-            for s, k in (("onions", "broll"), ("line1", "voice"), ("line2", "voice"), ("line3", "voice"))
-        )
+        dict(name="onions", kind="broll", clips=["a.mp4"]),
+        dict(name="line1", kind="voice", clips=["b.mp4"]),
+        dict(name="line2", kind="voice", clips=["c.mp4"]),
+        dict(name="line3", kind="voice"),
     )
-    build.check(project.path, folder.read_shots(project.path), None, None, None)
+    build.check(project.path, folder.read_shots(project.path), settings.load(project.path))
     out = capsys.readouterr().out
-    assert "b.mp4 was imported for renamed" in out
     assert "only one voiceover is used, line1; leaving out line2" in out
     assert "no clip for line3" in out

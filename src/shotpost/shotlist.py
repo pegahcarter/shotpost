@@ -1,10 +1,10 @@
-"""The settings of one clip, as a row of shots.csv or plan.csv."""
+"""The settings of one clip, from shotpost.toml or a row of plan.csv."""
 
 import re
 
 from .errors import Problem
 
-# the optional columns and the kinds of clip they work on
+# the optional settings and the kinds of clip they work on
 EDITS = {
     "crop": ("talk", "broll", "photo"),
     "uncut": ("talk",),

@@ -11,10 +11,10 @@ shotpost is a command line tool. Check that it is there with `shotpost --version
 
 1. Ask what the video is about and where the clips are, unless you know. Look at the clips before you plan: `ffmpeg -i CLIP -vf fps=1/3,scale=320:-2,tile=4x3 -frames:v 1 sheet.png` gives you one picture of each.
 2. `shotpost new PROJECT`, or `--like OTHER` to reuse the shots and settings of an earlier one.
-3. Edit `PROJECT/shots.csv`: one row per shot, in order. The columns are explained in [docs/editing.md](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md). Use the person's own words as the script.
+3. Edit `PROJECT/shotpost.toml`: one `[[shot]]` per shot, in order, with the settings above them. A song goes in `music`, with `on_beat = 2` to cut on its beats. Everything is explained in [docs/editing.md](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md). Use the person's own words as the script.
 4. `shotpost import PROJECT CLIPS --shot NAME`, once for each shot. With `--shot` it asks nothing. A `broll` shot takes several clips, the others take one.
-5. `shotpost build PROJECT`, with `--music SONG --on-beat` if there is a song.
-6. Read the output. Deal with every line that starts with `CHECK`, `WARNING` or `NOTE`, or has `TOO LONG` or `short:` in it. Change `shots.csv` and build again; clips that didn't change are kept.
+5. `shotpost build PROJECT`.
+6. Read the output. Deal with every line that starts with `CHECK`, `WARNING` or `NOTE`, or has `TOO LONG` or `short:` in it. Change `shotpost.toml` and build again; clips that didn't change are kept.
 7. Look at stills of the finished clips in `PROJECT/build`, above all where a wide clip was cropped. If hands or food are cut off, set `crop` for that shot.
 8. Tell the person to open `PROJECT/PROJECT.kdenlive`, read every caption, and export.
 

@@ -1,4 +1,3 @@
-import csv
 import http.server
 import importlib
 import json
@@ -7,6 +6,7 @@ import threading
 
 import fakes
 import pytest
+import tomlkit
 
 from shotpost import files
 from shotpost.posting import accounts, send, web
@@ -37,20 +37,18 @@ class Project:
         self.path, self.raw = path, path / "raw"
         self.raw.mkdir(parents=True)
 
-    def shots(self, *rows):
-        with (self.path / "shots.csv").open("w", newline="") as f:
-            w = csv.DictWriter(f, folder.COLUMNS, restval="")
-            w.writeheader()
-            w.writerows(rows)
+    def shots(self, *rows, **settings):
+        """Write the project file. Shots that were in it before keep their clips."""
+        clips = self.clips() if (self.path / "shotpost.toml").exists() else {}
+        shots = [{"clips": clips[row["name"]], **row} if row["name"] in clips else row for row in rows]
+        (self.path / "shotpost.toml").write_text(tomlkit.dumps({**settings, "shot": shots}))
 
-    def takes(self, *pairs):
-        folder.write_takes(self.path, pairs)
+    def clips(self):
+        """{shot: its files in raw}, for the shots that have any."""
+        return {shot["name"]: shot["clips"] for shot in folder.read_shots(self.path) if shot["clips"]}
 
-    def read_takes(self):
-        return folder.read_takes(self.path)
-
-    def build(self, **options):
-        return build.build(self.path, **options)
+    def build(self):
+        return build.build(self.path)
 
 
 @pytest.fixture

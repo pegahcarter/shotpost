@@ -10,9 +10,8 @@ def lengths(project, make_clip, monkeypatch):
 
     def run(vo_len, *rows):
         for r in rows:
-            make_clip(project.raw / f"{r['shot']}.mp4", 0.2)
-        project.takes(*((r["shot"], f"{r['shot']}.mp4") for r in rows))
-        project.shots(*rows)
+            make_clip(project.raw / f"{r['name']}.mp4", 0.2)
+        project.shots(*(dict(r, clips=[f"{r['name']}.mp4"]) for r in rows))
         monkeypatch.setattr(timeline, "speech", lambda *_: [(0.0, 4.0)])
         return timeline.plan(project.path, folder.read_shots(project.path), vo_len)
 
@@ -22,15 +21,15 @@ def lengths(project, make_clip, monkeypatch):
 def test_cooking_covers_the_voiceover_around_a_shot_with_a_set_length(lengths):
     items = lengths(
         20,
-        dict(shot="a", kind="broll", seconds=2),
-        dict(shot="b", kind="broll", weight=1),
-        dict(shot="c", kind="broll", weight=2),
+        dict(name="a", kind="broll", seconds=2),
+        dict(name="b", kind="broll", weight=1),
+        dict(name="c", kind="broll", weight=2),
     )
     assert [i["seconds"] for i in items] == pytest.approx([2, 18.5 / 3, 18.5 * 2 / 3])
 
 
 def test_set_lengths_alone_are_left_as_they_are(lengths):
-    items = lengths(20, dict(shot="a", kind="broll", seconds=2), dict(shot="b", kind="broll", seconds=3))
+    items = lengths(20, dict(name="a", kind="broll", seconds=2), dict(name="b", kind="broll", seconds=3))
     assert [i["seconds"] for i in items] == [2, 3]
 
 
@@ -49,9 +48,10 @@ def test_a_voiceover_that_would_run_into_speech_is_reported(project, make_clip, 
     make_clip(project.raw / "a.mp4", 3)
     make_clip(project.raw / "t.mp4", 2, sound=sound)
     make_clip(project.raw / "v.mp4", 2, sound=sound)
-    project.takes(("a", "a.mp4"), ("t", "t.mp4"), ("v", "v.mp4"))
     project.shots(
-        dict(shot="v", kind="voice"), dict(shot="a", kind="broll", seconds=seconds), dict(shot="t", kind="talk")
+        dict(name="v", kind="voice", clips=["v.mp4"]),
+        dict(name="a", kind="broll", seconds=seconds, clips=["a.mp4"]),
+        dict(name="t", kind="talk", clips=["t.mp4"]),
     )
     monkeypatch.setattr(words, "transcribe", lambda *_: [])
     project.build()

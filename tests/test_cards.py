@@ -25,8 +25,8 @@ def test_a_card_covers_all_clips_of_its_shot_or_the_seconds_given(project, make_
 
     make_clip(project.raw / "a.mp4")
     make_clip(project.raw / "b.mp4", color="blue")
-    project.takes(("eggs", "a.mp4"), ("eggs", "b.mp4"))
-    project.shots(dict(shot="eggs", kind="broll", seconds=2, card="Eggs", card_seconds=seconds))
+    clips = ["a.mp4", "b.mp4"]
+    project.shots(dict(name="eggs", kind="broll", seconds=2, card="Eggs", card_seconds=seconds, clips=clips))
     made = []
     real = build.make_cards
     build.make_cards = lambda *args: made.extend(real(*args)) or made
