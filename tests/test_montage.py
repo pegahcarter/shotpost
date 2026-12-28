@@ -1,0 +1,28 @@
+import pytest
+
+from raw2reel import cli, media
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    def main(*args):
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr("sys.argv", ["raw2reel", *args])
+        cli.main()
+
+    return main
+
+
+def test_an_apostrophe_or_colon_in_a_clip_name(tmp_path, make_clip, run):
+    names = ["mom's clip.mp4", "12:30.mp4"]
+    for name in names:
+        make_clip(tmp_path / name, 1)
+    (tmp_path / "plan.csv").write_text("file,seconds,kind\n" + "".join(f"{n},0.5,broll\n" for n in names))
+    run("fit", "plan.csv")
+    assert media.duration(tmp_path / "fitted" / "preview.mp4") == pytest.approx(1, abs=0.05)
+
+
+def test_a_clip_named_like_a_web_address(tmp_path, make_clip, run):
+    make_clip(tmp_path / "12:30.mp4", 0.3, size="320x180")
+    run("vertical", "12:30.mp4", "--crop", "50")
+    assert (tmp_path / "vertical" / "12:30.mp4").exists()
