@@ -91,9 +91,9 @@ If you saved changes in Kdenlive, render stops, because it would leave them out.
 
 `shotpost make eggs` does the whole round: it downloads new footage from Google Drive or another cloud, imports it as with `--auto`, renders, and uploads the finished video. It needs [rclone](https://rclone.org), which is free and works with Drive, Dropbox, OneDrive and many others.
 
-1. Run `rclone config` once and connect your account under a name, such as `gdrive`. For Google Drive, choose the scope `drive`: with `drive.file`, rclone sees only files that it made itself, so not the ones your phone uploaded. [rclone's page on Drive](https://rclone.org/drive/) explains how to make the client ID that it asks for.
+1. Run `rclone config` once and connect your account under a name, such as `gdrive`. For Google Drive, choose the scope `drive`: with `drive.file`, rclone sees only files that it made itself, so not the ones your phone uploaded. [rclone's page on Drive](https://rclone.org/drive/) explains how to make the client ID that it asks for. If you have a connection with another scope, change it with `rclone config update gdrive scope drive`, which signs you in again. `rclone lsd gdrive:Videos` then lists the folders in `Videos`, and `rclone config reconnect gdrive:` renews a sign-in that expired.
 2. In the cloud, give each video a folder with a folder `raw` in it, and put the footage there. Put the clips of a broll shot in a folder with the shot's name, such as `raw/cracking`, and you won't be asked about them.
-3. Set `cloud_folder` to where that folder is, such as `"gdrive:Videos/eggs"`. `{project}` stands for the name of the project's folder, so that one line in a shared `shotpost.toml` works for every video.
+3. Set `cloud_folder` to where that folder is, such as `"gdrive:Videos/eggs"`. `{project}` stands for the name of the project's folder, so that one line in a shared `shotpost.toml` works for every video. Like every setting, it goes above the first `[[shot]]`.
 
 The video goes to `finished/eggs.mp4` beside `raw`. The next one takes its place, but a file there that shotpost didn't upload is never replaced. Nothing in `raw` is changed or deleted. Run `make` again after you add footage: it downloads only what is new. A clip that you skipped is not offered again; `shotpost import` can still add it.
 
