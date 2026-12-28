@@ -46,3 +46,4 @@ ignore = ["B023", "B904", "B905", "E501"]  # the formatter sets line lengths; B0
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+faulthandler_timeout = 120  # shows where a test hangs
