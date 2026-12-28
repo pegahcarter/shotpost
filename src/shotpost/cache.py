@@ -7,6 +7,7 @@ import json
 import pathlib
 import shutil
 import threading
+from dataclasses import astuple
 
 from . import crop, fit, media, person, shotlist, sound, words
 from .captions import CAPTION_GAP
@@ -51,10 +52,12 @@ def source(path):
     return [path.name, info.st_size, info.st_mtime_ns, *(pathlib.Path(m.__file__).read_text("utf-8") for m in FITTING)]
 
 
-def fitted(kept, path, item, out):
+def fitted(kept, path, item, out, fmt):
     """Write the item's finished clip to out. Returns its speed and notes."""
     how, edits = [item["seconds"], item["kind"]], {c: item.get(c) or "" for c in shotlist.EDITS}
-    (speed, note), clip, old = kept.get(lambda clip: fit.fit(path, *how, clip, edits), source(path), how, edits)
+    (speed, note), clip, old = kept.get(
+        lambda clip: fit.fit(path, *how, clip, edits, fmt), source(path), how, edits, astuple(fmt)
+    )
     shutil.copy2(clip, out)
     return speed, note + (" (unchanged, kept from the last build)" if old else "")
 

@@ -12,7 +12,7 @@ import urllib.request
 
 from .errors import Problem, missing
 from .files import CACHE, save
-from .media import H, W, ffmpeg, shape
+from .media import ffmpeg, shape
 
 SAMPLE_FPS, SAMPLE_W = 5, 640  # frames the person finder looks at
 SLACK = 0.10  # the crop stays still for drifts up to this share of its width, if head and hands stay in
@@ -170,7 +170,7 @@ def steady(low, best, high, slack):
 def follow(path):
     """[(second, crop center as a share of the width)] at SAMPLE_FPS, or [] with nobody in view."""
     w, h = shape(path)
-    half = h * W / H / w / 2
+    half = h * 9 / 16 / w / 2
     times, found, count = sightings(path, half)
     if not found:
         return []

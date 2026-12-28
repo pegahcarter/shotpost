@@ -29,7 +29,9 @@ def test_clips_come_out_the_same_as_one_at_a_time(tmp_path, make_clip):
     def make(n, folder):
         name, seconds, kind, edits = jobs[n]
         out = folder / f"{n}.mp4"
-        return fit.fit(tmp_path / f"{name}.mp4", seconds, kind, out, edits), picture_and_sound(out)
+        return fit.fit(tmp_path / f"{name}.mp4", seconds, kind, out, edits, media.Format(1080, 30)), picture_and_sound(
+            out
+        )
 
     for name in ("one", "many"):
         (tmp_path / name).mkdir()

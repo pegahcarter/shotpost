@@ -8,6 +8,7 @@ import sys
 from . import __version__
 from .errors import one_line
 from .files import file_path
+from .media import RATES, RESOLUTIONS, Format
 
 # each command imports what it needs when it runs, so that --help is quick and works without the optional packages
 
@@ -59,13 +60,13 @@ def text(args):
 def fit(args):
     from .montage import montage
 
-    montage(args.plan, args.out, args.total, args.music, args.on_beat)
+    montage(args.plan, args.out, Format(RESOLUTIONS[args.resolution], args.fps), args.total, args.music, args.on_beat)
 
 
 def vertical(args):
     from .crop import make_vertical
 
-    make_vertical(args.clips, args.crop, args.out)
+    make_vertical(args.clips, args.crop, args.out, Format(RESOLUTIONS[args.resolution], args.fps))
 
 
 def sites(args):
@@ -118,6 +119,10 @@ def parser():
         p.set_defaults(run=run)
         return p
 
+    def video_format(p, about_fps):
+        p.add_argument("--resolution", choices=RESOLUTIONS, default="1080p", help="1080p if left out")
+        p.add_argument("--fps", type=int, choices=RATES, default=30, help=f"{about_fps}; 30 if left out")
+
     p = command("new", new, "start a project: write the file with its shots and settings")
     p.add_argument("project", type=file_path)
     p.add_argument("--like", type=file_path, metavar="PROJECT", help="copy the shots and settings of this project")
@@ -156,11 +161,13 @@ def parser():
         "--music", type=file_path, metavar="SONG", help="cut on the main beats of this song and play it in the preview"
     )
     p.add_argument("--on-beat", type=int, default=2, metavar="N", help="with --music: cut on every Nth beat (2)")
+    video_format(p, "frames a second")
     p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("fitted"), metavar="FOLDER")
 
     p = command("vertical", vertical, "make vertical copies of wide clips and of photos")
     p.add_argument("clips", nargs="+", type=file_path)
     p.add_argument("--crop", default="", help="a fixed crop, 0 (left) to 100 (right), instead of following the person")
+    video_format(p, "frames a second of photos, clips keep their own")
     p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("vertical"), metavar="FOLDER")
 
     command("sites", sites, "list the sites you can post to")

@@ -4,31 +4,30 @@ import pathlib
 import tempfile
 
 from . import crop
-from .media import FPS, H, W, duration, ffmpeg, is_photo, too_wide
+from .media import duration, ffmpeg, is_photo, too_wide
 from .shotlist import number, removed
 from .sound import level, speech
 
 MAX_TALK, MAX_BROLL = 1.15, 4.0  # the fastest a clip is played
-FILL = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
 
 
-def fit(path, seconds, kind, out, edits):
-    """Write path to out, `seconds` long. edits holds the row's EDITS values. Returns (speed, note).
+def fit(path, seconds, kind, out, edits, fmt):
+    """Write path to out in the Format fmt, `seconds` long. edits holds the row's EDITS values. Returns (speed, note).
 
     talk keeps its sound, loses its pauses and is sped up at most MAX_TALK; words are never cut, so it can run long.
     broll loses its sound, is sped up at most max_speed or MAX_BROLL, and is then trimmed.
     """
     if is_photo(path):
-        crop.still(path, seconds, edits.get("crop"), out)
+        crop.still(path, seconds, edits.get("crop"), out, fmt)
         return 1.0, ""
     if too_wide(path):
         with tempfile.TemporaryDirectory() as tmp:
             tall = pathlib.Path(tmp) / "tall.mp4"
-            cropped = crop.upright(path, edits.get("crop"), tall)
-            speed, note = fit(tall, seconds, kind, out, {**edits, "crop": ""})
+            cropped = crop.upright(path, edits.get("crop"), tall, fmt)
+            speed, note = fit(tall, seconds, kind, out, {**edits, "crop": ""}, fmt)
         return speed, "; ".join(n for n in (note, cropped) if n)
     make = fit_talk if kind == "talk" else fit_broll
-    inputs, graph, audio, frames, speed, notes = make(path, round(seconds * FPS), edits)
+    inputs, graph, audio, frames, speed, notes = make(path, round(seconds * fmt.fps), edits, fmt)
     if edits.get("crop"):
         notes.insert(0, "crop has no effect, the clip is not wider than 9:16")
     ffmpeg(
@@ -42,7 +41,7 @@ def fit(path, seconds, kind, out, edits):
         "-frames:v",
         frames,
         "-t",
-        frames / FPS,
+        frames / fmt.fps,
         "-c:v",
         "libx264",
         "-crf",
@@ -62,14 +61,18 @@ def fit(path, seconds, kind, out, edits):
     return speed, "; ".join(notes)
 
 
-def held(frames):
-    """Filter that keeps showing the last frame if the clip ends early."""
-    return f"fps={FPS},tpad=stop_mode=clone:stop_duration={frames / FPS}"
+def filled(frames, fmt):
+    """Filters that make the picture fill the format, and keep showing the last frame if the clip ends early."""
+    size = f"{fmt.width}:{fmt.height}"
+    return (
+        f"scale={size}:force_original_aspect_ratio=increase,crop={size},setsar=1,"
+        f"fps={fmt.fps},tpad=stop_mode=clone:stop_duration={frames / fmt.fps}"
+    )
 
 
-def fit_talk(path, frames, edits):
+def fit_talk(path, frames, edits, fmt):
     """(ffmpeg inputs, filters, sound, frames, speed, notes) for a talking clip."""
-    exact = frames / FPS
+    exact = frames / fmt.fps
     spans = speech(path, edits.get("uncut"), edits.get("remove"))
     kept = sum(e - s for s, e in spans)
     notes = [
@@ -79,8 +82,8 @@ def fit_talk(path, frames, edits):
     ]
     speed = min(max(kept / exact, 1.0), MAX_TALK)
     if kept / speed > exact + 0.05:
-        frames = round(kept / speed * FPS)
-        notes.append(f"TOO LONG by {frames / FPS - exact:.1f}s; no words cut, so raise its seconds or retake")
+        frames = round(kept / speed * fmt.fps)
+        notes.append(f"TOO LONG by {frames / fmt.fps - exact:.1f}s; no words cut, so raise its seconds or retake")
     elif kept < exact - 0.5:
         notes.append(f"short: {exact - kept:.1f}s of held last frame; lower its seconds")
     parts = "".join(
@@ -89,15 +92,15 @@ def fit_talk(path, frames, edits):
     )
     joined = "".join(f"[v{i}][a{i}]" for i in range(len(spans)))
     graph = (
-        f"{parts}{joined}concat=n={len(spans)}:v=1:a=1[cv][ca];[cv]setpts=PTS/{speed},{FILL},{held(frames)}[v];"
+        f"{parts}{joined}concat=n={len(spans)}:v=1:a=1[cv][ca];[cv]setpts=PTS/{speed},{filled(frames, fmt)}[v];"
         f"[ca]atempo={speed},{level(path)},apad[a]"
     )
     return ["-i", path], graph, "[a]", frames, speed, notes
 
 
-def fit_broll(path, frames, edits):
+def fit_broll(path, frames, edits, fmt):
     """As fit_talk, for a clip without its sound."""
-    exact, length, start = frames / FPS, duration(path), number(edits, "from", 0)
+    exact, length, start = frames / fmt.fps, duration(path), number(edits, "from", 0)
     fastest = max(number(edits, "max_speed", MAX_BROLL), 1.0)
     speed = min(max((length - start) / exact, 1.0), fastest)
     spare = max(length - exact * speed, 0)
@@ -106,6 +109,6 @@ def fit_broll(path, frames, edits):
         notes.append(f"starts at {skip:.1f}s and not {start:g}s, because less than its {exact:.1f}s is left after that")
     if length < exact - 0.5:
         notes.append(f"short: {exact - length:.1f}s of held last frame; film longer or lower its seconds")
-    graph = f"[0:v]setpts=(PTS-STARTPTS)/{speed},{FILL},{held(frames)}[v]"
+    graph = f"[0:v]setpts=(PTS-STARTPTS)/{speed},{filled(frames, fmt)}[v]"
     inputs = ["-ss", f"{skip:.3f}", "-i", path, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
     return inputs, graph, "1:a", frames, speed, notes

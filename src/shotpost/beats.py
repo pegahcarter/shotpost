@@ -5,7 +5,7 @@ import tempfile
 
 from .errors import missing
 from .fit import MAX_TALK
-from .media import FPS, duration, ffmpeg, is_photo
+from .media import duration, ffmpeg, is_photo
 from .shotlist import number
 from .sound import speech
 
@@ -76,7 +76,7 @@ def repeated(beats, length, until):
     return [b + n * length for n in range(int(until / length) + 2) for b in beats]
 
 
-def snap(rows, base, song, every):
+def snap(rows, base, song, every, fps):
     """Set each row's seconds so that its end falls on the beat nearest the planned end. song is what beat_times returns,
     and it starts over when the video is longer.
     Clips without speech use every Nth beat, counted from the first beat of a bar. Speech uses any beat, so its length
@@ -87,17 +87,17 @@ def snap(rows, base, song, every):
         planned += float(r["seconds"])
         path, shortest, longest = base / r["file"], 0.5, float("inf")
         if r["kind"] == "talk":
-            planned = start / FPS + float(r["seconds"])
+            planned = start / fps + float(r["seconds"])
             shortest = sum(e - s for s, e in speech(path, r.get("uncut"), r.get("remove"))) / MAX_TALK
         elif r["kind"] == "broll" and not is_photo(path):
             longest = duration(path) - number(r, "from", 0)
         on = beats if r["kind"] == "talk" else beats[::every]
-        frames = [round(b * FPS) for b in repeated(on, length, max(planned, start / FPS + shortest))]
-        usable = [f for f in frames if f - start >= shortest * FPS]
-        usable = [f for f in usable if f - start <= longest * FPS] or usable[:1]
+        frames = [round(b * fps) for b in repeated(on, length, max(planned, start / fps + shortest))]
+        usable = [f for f in frames if f - start >= shortest * fps]
+        usable = [f for f in usable if f - start <= longest * fps] or usable[:1]
         if usable:
-            end = min(usable, key=lambda f: abs(f - planned * FPS))
+            end = min(usable, key=lambda f: abs(f - planned * fps))
         else:
-            end = start + round(float(r["seconds"]) * FPS)
+            end = start + round(float(r["seconds"]) * fps)
             print(f"{r['file']}: no beat found in the song, cut not snapped")
-        r["seconds"], start = (end - start) / FPS, end
+        r["seconds"], start = (end - start) / fps, end

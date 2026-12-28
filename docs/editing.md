@@ -47,6 +47,8 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 ## Settings
 
 ```toml
+resolution = "1080p"          # "720p", "1080p", "1440p" or "4k", see Size and frame rate
+fps = 30                      # 24, 25, 30, 50 or 60
 music = "song.mp3"            # found from the folder that this file is in
 on_beat = 2                   # end shots on the main beats of the song
 opening_sound = "tap.wav"     # a short sound at the start
@@ -62,6 +64,12 @@ cloud_folder = "gdrive:Videos/{project}"   # see From a cloud folder
 ```
 
 To use the same settings in several projects, put them in a `shotpost.toml` in the folder that holds the projects. A setting in a project's own file goes before it.
+
+### Size and frame rate
+
+`resolution` is the width of the vertical video: 720, 1080, 1440 or, for `"4k"`, 2160 pixels. A video never has more detail than its clips. A clip filmed sideways in 1080p leaves a strip about 608 pixels wide, so film upright, and in 4K if you want a 4K video or room to crop. In the same way, `fps = 60` is smoother only if the clips were filmed at 60.
+
+4K at 60 takes several times as long to render as 1080p at 30, and its files are much larger. If the computer runs out of memory, lower `clips_at_once`. [Posting](posting.md#what-each-site-takes) says which size each site gets.
 
 ## Importing
 
@@ -99,12 +107,12 @@ The video goes to `finished/my-video.mp4` beside `raw`. The next one takes its p
 
 ## Cover
 
-`shotpost cover my-video` first writes `cover_choices.jpg`, a sheet of 12 frames with their times in seconds. Put the time you like in `cover_at` and run it again. It then writes `cover.jpg` from that frame, without the captions, and with `cover_title` over it. Without a `cover_title` it uses the first card of the video. The title sits in the part that Instagram shows on a profile.
+`shotpost cover my-video` first writes `cover_choices.jpg`, a sheet of 12 frames with their times in seconds. Put the time you like in `cover_at` and run it again. It then writes `cover.jpg` from that frame, without the captions, and with `cover_title` over it. Without a `cover_title` it uses the first card of the video. The title sits in the part that Instagram shows on a profile. A cover is 1080 x 1920 for every size of video.
 
 `cover_at` can be any time in the video, also one between those on the sheet. Posting doesn't send the cover, so add it in the app of each site.
 
 ## Clips without a project
 
-`shotpost fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`.
+`shotpost fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`. `--resolution` and `--fps` set their size and frame rate.
 
-`shotpost vertical CLIPS` only makes wide clips and photos vertical. The rest of each clip stays the same.
+`shotpost vertical CLIPS` only makes wide clips and photos vertical, 1080 wide or as `--resolution` says. The rest of each clip stays the same.

@@ -1,6 +1,6 @@
 import pytest
 
-from shotpost import montage
+from shotpost import media, montage
 from shotpost.errors import Problem
 from shotpost.project import folder
 
@@ -20,5 +20,5 @@ def test_a_plan_checks_every_kind_before_it_starts(tmp_path):
     plan = tmp_path / "plan.csv"
     plan.write_text("file,seconds,kind\na.mp4,1,broll\nb.mp4,1,tlak\n")
     with pytest.raises(Problem, match='b.mp4: kind is "tlak"'):
-        montage.montage(plan, tmp_path / "out")
+        montage.montage(plan, tmp_path / "out", media.Format(1080, 30))
     assert not (tmp_path / "out").exists()

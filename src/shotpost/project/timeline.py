@@ -2,7 +2,7 @@
 
 import itertools
 
-from ..media import FPS, PHOTO_SECONDS, duration, ffmpeg
+from ..media import PHOTO_SECONDS, duration, ffmpeg
 from ..sound import level, speech
 
 BROLL_MIN = 1.5  # seconds per broll clip, at least
@@ -65,13 +65,13 @@ def voice_track(src, out):
     return duration(out)
 
 
-def music_track(src, voices, frames, out):
+def music_track(src, voices, frames, fps, out):
     """Song repeated or trimmed to the length of the video, turned down wherever someone is speaking. voices, [(file, start frame)], may be empty."""
     inputs, delayed = ["-stream_loop", "-1", "-i", src], ""
     for i, (path, start) in enumerate(voices, 1):
         inputs += ["-i", path]
-        delayed += f"[{i}:a]adelay={round(start * 1000 / FPS)}:all=1[d{i}];"
-    n, seconds = len(voices), frames / FPS
+        delayed += f"[{i}:a]adelay={round(start * 1000 / fps)}:all=1[d{i}];"
+    n, seconds = len(voices), frames / fps
     key = "".join(f"[d{i}]" for i in range(1, n + 1))
     duck = (
         (

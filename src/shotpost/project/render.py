@@ -6,7 +6,6 @@ from .. import settings
 from ..cache import Kept
 from ..compose import compose, parts
 from ..errors import Problem
-from ..media import FPS
 from .build import TIMELINE, build, made_from
 from .folder import read_shots
 from .versions import next_version
@@ -60,12 +59,12 @@ def render(project, out=None):
         name: [(folder / clip, start, frames) for clip, start, frames in clips]
         for name, clips in timeline["tracks"].items()
     }
-    made = parts(tracks.pop("Video"), tracks.pop("Cards"), timeline["captions"], timeline["frames"])
+    made = parts(tracks.pop("Video"), tracks.pop("Cards"), timeline["captions"], timeline["frames"], options.format)
     sounds = [clip for track in tracks.values() for clip in track]
-    fresh = compose(made, sounds, timeline["frames"], kept, options.clips_at_once, options.language, out)
+    fresh = compose(made, sounds, timeline["frames"], options.fps, kept, options.clips_at_once, options.language, out)
     kept.drop_unused()
     if out == file.with_suffix(".mp4"):
         record.write_text(json.dumps(mark(out)), "utf-8")
-    print(f"\nWrote {out}: {timeline['frames'] / FPS:.1f}s, {fresh} of {len(made)} clips were new or changed.")
+    print(f"\nWrote {out}: {timeline['frames'] / options.fps:.1f}s, {fresh} of {len(made)} clips were new or changed.")
     print("Watch it and read every caption before you post it.")
     return out

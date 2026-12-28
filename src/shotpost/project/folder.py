@@ -11,6 +11,8 @@ KINDS = "talk", "broll", "voice", "photo"
 KEYS = "name", "kind", "script", "seconds", "weight", *EDITS, "card", "card_color", "card_seconds", "clips"
 NEW = """\
 # Settings for the whole video. Take the # away from a line to use it.
+# resolution = "4k"      # 720p, 1080p, 1440p or 4k; 1080p if left out
+# fps = 60               # 24, 25, 30, 50 or 60; 30 if left out
 # music = "song.mp3"
 # on_beat = 2            # end shots on the main beats of the song
 # hashtags = "#cooking"

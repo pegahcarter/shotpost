@@ -1,6 +1,6 @@
 import pytest
 
-from shotpost import fit, shotlist
+from shotpost import fit, media, shotlist
 from shotpost.errors import Problem
 from shotpost.project import folder
 
@@ -47,4 +47,7 @@ def test_a_new_episode_starts_without_notes(tmp_path, capsys):
 
 def test_removing_a_part_after_the_end_is_reported(tmp_path, make_clip):
     clip = make_clip(tmp_path / "a.mp4", 2, sound="sine=300:d=2,volume=4")
-    assert "the clip ends at 2.0s" in fit.fit(clip, 2, "talk", tmp_path / "out.mp4", {"remove": "60-70"})[1]
+    assert (
+        "the clip ends at 2.0s"
+        in fit.fit(clip, 2, "talk", tmp_path / "out.mp4", {"remove": "60-70"}, media.Format(1080, 30))[1]
+    )
