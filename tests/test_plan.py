@@ -1,7 +1,7 @@
 import pytest
 
-from raw2reel import words
-from raw2reel.project import folder, timeline
+from shotpost import words
+from shotpost.project import folder, timeline
 
 
 @pytest.fixture

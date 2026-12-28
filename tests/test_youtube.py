@@ -2,10 +2,10 @@
 
 import pytest
 
-from raw2reel import files
-from raw2reel.errors import Problem
-from raw2reel.posting import accounts, web
-from raw2reel.posting.sites.youtube import SESSIONS
+from shotpost import files
+from shotpost.errors import Problem
+from shotpost.posting import accounts, web
+from shotpost.posting.sites.youtube import SESSIONS
 
 
 @pytest.fixture

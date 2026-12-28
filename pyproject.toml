@@ -1,5 +1,5 @@
 [project]
-name = "raw2reel"
+name = "shotpost"
 version = "0.1.0"
 description = "Turn phone clips into finished short videos: fit, crop, caption, cut to the beat and post. No GPU, no paid services."
 readme = "README.md"
@@ -20,13 +20,13 @@ speech = ["faster-whisper>=1.2", "av<17"]  # captions and pauses; faster-whisper
 person = ["mediapipe>=0.10.20"]  # crops that follow a person
 beats = ["librosa>=0.11"]  # cuts on the beat of a song
 photos = ["pillow-heif>=0.20"]  # iPhone photos (HEIC)
-all = ["raw2reel[speech,person,beats,photos]"]
+all = ["shotpost[speech,person,beats,photos]"]
 
 [project.scripts]
-raw2reel = "raw2reel.cli:main"
+shotpost = "shotpost.cli:main"
 
 [project.urls]
-Source = "https://github.com/pegahcarter/raw2reel"
+Source = "https://github.com/pegahcarter/shotpost"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.12"]

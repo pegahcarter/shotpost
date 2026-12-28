@@ -7,10 +7,10 @@ import urllib.request
 
 import pytest
 
-from raw2reel import files
-from raw2reel.errors import Problem
-from raw2reel.posting import accounts
-from raw2reel.posting.sites import linkedin, tiktok
+from shotpost import files
+from shotpost.errors import Problem
+from shotpost.posting import accounts
+from shotpost.posting.sites import linkedin, tiktok
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_tiktok_and_linkedin_get_the_address_registered_with_the_app(browser, mo
 
 def test_a_site_that_is_not_set_up_says_what_to_run(monkeypatch, tmp_path):
     monkeypatch.setattr(files, "CONFIG", tmp_path)
-    with pytest.raises(Problem, match="raw2reel setup mastodon"):
+    with pytest.raises(Problem, match="shotpost setup mastodon"):
         accounts.load("mastodon")
 
 

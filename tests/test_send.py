@@ -3,9 +3,9 @@ import time
 
 import pytest
 
-from raw2reel import cli
-from raw2reel.errors import Problem
-from raw2reel.posting import accounts, send
+from shotpost import cli
+from shotpost.errors import Problem
+from shotpost.posting import accounts, send
 
 
 @pytest.mark.parametrize(
@@ -134,8 +134,8 @@ def test_notes_and_empty_texts(sites):
 
 
 def test_the_copy_for_the_sites_plays(tmp_path, make_clip):
-    from raw2reel.media import ffprobe
-    from raw2reel.posting.video import prepare
+    from shotpost.media import ffprobe
+    from shotpost.posting.video import prepare
 
     prepare(make_clip(tmp_path / "a.mov", 1, sound="sine=300"), tmp_path / "b.mp4")
     assert [s["codec_name"] for s in ffprobe(tmp_path / "b.mp4", "-show_entries", "stream=codec_name")["streams"]] == [
@@ -147,7 +147,7 @@ def test_the_copy_for_the_sites_plays(tmp_path, make_clip):
 
 
 def test_a_tiktok_part_whose_answer_was_lost_is_not_sent_twice(sites, monkeypatch):
-    from raw2reel.posting.sites import tiktok
+    from shotpost.posting.sites import tiktok
 
     monkeypatch.setattr(tiktok, "CHUNK", 400_000)
     sites["tiktok"].lose = "part"

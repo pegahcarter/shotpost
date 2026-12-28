@@ -7,7 +7,7 @@ import threading
 import time
 import types
 
-from raw2reel import cache, files, fit, media, person, words
+from shotpost import cache, files, fit, media, person, words
 
 
 def at_once(work, jobs):

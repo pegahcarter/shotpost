@@ -1,19 +1,19 @@
 ---
-name: raw2reel
+name: shotpost
 description: Use when someone wants phone clips turned into a short vertical video, wide clips made vertical, pauses cut, captions added, cuts put on the beat of a song, or a finished video posted to YouTube, Instagram, Facebook, TikTok, LinkedIn, Bluesky or Mastodon.
 ---
 
-# Edit and post short videos with raw2reel
+# Edit and post short videos with shotpost
 
-raw2reel is a command line tool. Check that it is there with `raw2reel --version`; if not, follow the Install section of its README. It needs ffmpeg.
+shotpost is a command line tool. Check that it is there with `shotpost --version`; if not, follow the Install section of its README. It needs ffmpeg.
 
 ## Make a video
 
 1. Ask what the video is about and where the clips are, unless you know. Look at the clips before you plan: `ffmpeg -i CLIP -vf fps=1/3,scale=320:-2,tile=4x3 -frames:v 1 sheet.png` gives you one picture of each.
-2. `raw2reel new PROJECT`, or `--like OTHER` to reuse the shots and settings of an earlier one.
-3. Edit `PROJECT/shots.csv`: one row per shot, in order. The columns are explained in [docs/editing.md](https://github.com/pegahcarter/raw2reel/blob/main/docs/editing.md). Use the person's own words as the script.
-4. `raw2reel import PROJECT CLIPS --shot NAME`, once for each shot. With `--shot` it asks nothing. A `broll` shot takes several clips, the others take one.
-5. `raw2reel build PROJECT`, with `--music SONG --on-beat` if there is a song.
+2. `shotpost new PROJECT`, or `--like OTHER` to reuse the shots and settings of an earlier one.
+3. Edit `PROJECT/shots.csv`: one row per shot, in order. The columns are explained in [docs/editing.md](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md). Use the person's own words as the script.
+4. `shotpost import PROJECT CLIPS --shot NAME`, once for each shot. With `--shot` it asks nothing. A `broll` shot takes several clips, the others take one.
+5. `shotpost build PROJECT`, with `--music SONG --on-beat` if there is a song.
 6. Read the output. Deal with every line that starts with `CHECK`, `WARNING` or `NOTE`, or has `TOO LONG` or `short:` in it. Change `shots.csv` and build again; clips that didn't change are kept.
 7. Look at stills of the finished clips in `PROJECT/build`, above all where a wide clip was cropped. If hands or food are cut off, set `crop` for that shot.
 8. Tell the person to open `PROJECT/PROJECT.kdenlive`, read every caption, and export.
@@ -22,8 +22,8 @@ Never change or delete the original clips, and never leave a clip out without sa
 
 ## Other steps
 
-- Wide clips or photos to vertical: `raw2reel vertical CLIPS --out FOLDER`
-- Clips cut to set lengths without a project: `raw2reel fit plan.csv --total SECONDS`
+- Wide clips or photos to vertical: `shotpost vertical CLIPS --out FOLDER`
+- Clips cut to set lengths without a project: `shotpost fit plan.csv --total SECONDS`
 
 ## Post it
 
@@ -31,7 +31,7 @@ Posting is public and often can't be undone, so the person decides.
 
 1. Write `PROJECT/post.txt`. The first line is the title. Bluesky takes 300 characters, so give it `post.bluesky.txt` if the text is longer.
 2. Show the person the text, the video and the sites, and ask for a clear yes to exactly those.
-3. `raw2reel post PROJECT VIDEO --to SITE,SITE` shows everything once more and waits for the word `post`. Let the person type it. Type it for them only after they said yes to that text, that video and those sites.
+3. `shotpost post PROJECT VIDEO --to SITE,SITE` shows everything once more and waits for the word `post`. Let the person type it. Type it for them only after they said yes to that text, that video and those sites.
 4. If it says that a video may already be up, ask the person to look at the account. Don't delete the line in `posted.json` yourself.
 
-`raw2reel setup SITE` asks for passwords and secrets. The person runs it, in their own terminal. Never ask them to give you those in the chat.
+`shotpost setup SITE` asks for passwords and secrets. The person runs it, in their own terminal. Never ask them to give you those in the chat.

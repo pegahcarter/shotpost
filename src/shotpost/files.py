@@ -1,4 +1,4 @@
-"""Reading and writing files, and where raw2reel keeps its own."""
+"""Reading and writing files, and where shotpost keeps its own."""
 
 import csv
 import io
@@ -7,8 +7,8 @@ import uuid
 
 from .errors import Problem
 
-CACHE = pathlib.Path.home() / ".cache" / "raw2reel"
-CONFIG = pathlib.Path.home() / ".config" / "raw2reel"
+CACHE = pathlib.Path.home() / ".cache" / "shotpost"
+CONFIG = pathlib.Path.home() / ".config" / "shotpost"
 
 
 def file_path(text):

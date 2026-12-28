@@ -1,4 +1,4 @@
-from raw2reel import captions
+from shotpost import captions
 
 
 def written(tmp_path, lines):

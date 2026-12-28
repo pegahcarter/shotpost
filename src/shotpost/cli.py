@@ -1,4 +1,4 @@
-"""The raw2reel command."""
+"""The shotpost command."""
 
 import argparse
 import datetime
@@ -83,7 +83,7 @@ def later(text):
 
 
 def parser():
-    ap = argparse.ArgumentParser(prog="raw2reel", description="Turn phone clips into finished short videos.")
+    ap = argparse.ArgumentParser(prog="shotpost", description="Turn phone clips into finished short videos.")
     ap.add_argument("--version", action="version", version=__version__)
     commands = ap.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
@@ -143,7 +143,7 @@ def parser():
     p = command("post", post, "post a finished video, after you confirm")
     p.add_argument("project", type=file_path)
     p.add_argument("video", type=file_path)
-    p.add_argument("--to", required=True, metavar="SITE,SITE", help="see raw2reel sites")
+    p.add_argument("--to", required=True, metavar="SITE,SITE", help="see shotpost sites")
     p.add_argument("--privacy", choices=["public", "unlisted", "private"], default="public", help="YouTube only")
     p.add_argument("--at", type=later, metavar="TIME", help="YouTube only: when the video goes public")
     return ap

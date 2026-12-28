@@ -9,7 +9,7 @@ class Problem(Exception):
 
 def missing(what, extra):
     """The Problem for a feature whose optional packages aren't installed."""
-    return Problem(f'{what} needs more packages. Run: pip install "raw2reel[{extra}]"')
+    return Problem(f'{what} needs more packages. Run: pip install "shotpost[{extra}]"')
 
 
 def one_line(main):

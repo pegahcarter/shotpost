@@ -3,8 +3,8 @@ import io
 
 import pytest
 
-from raw2reel import person
-from raw2reel.errors import Problem
+from shotpost import person
+from shotpost.errors import Problem
 
 
 @pytest.fixture

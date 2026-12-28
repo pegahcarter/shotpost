@@ -33,7 +33,7 @@ def check(project, rows, music, on_beat, opening):
     """Stop at whatever would fail partway through a build, before any clip is made."""
     takes = read_takes(project)
     if not takes:
-        raise Problem("run raw2reel import first")
+        raise Problem("run shotpost import first")
     if on_beat and not music:
         raise Problem("--on-beat needs --music")
     need_files([project / "raw" / file for _, file in takes] + [f for f in (music, opening) if f])

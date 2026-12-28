@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from raw2reel import beats
+from shotpost import beats
 
 
 def song(path, seconds):

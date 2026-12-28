@@ -1,4 +1,4 @@
-from raw2reel import crop
+from shotpost import crop
 
 
 def test_clips_with_the_same_name_each_get_a_file(tmp_path, make_clip):

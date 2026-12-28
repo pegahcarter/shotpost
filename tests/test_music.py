@@ -1,5 +1,5 @@
-from raw2reel import media, sound
-from raw2reel.project import timeline
+from shotpost import media, sound
+from shotpost.project import timeline
 
 
 def test_music_without_any_speech(project, make_clip):

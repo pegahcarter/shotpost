@@ -16,7 +16,7 @@ def run(*cmd, **options):
     try:
         done = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **options)
     except FileNotFoundError:
-        raise Problem(f"{cmd[0]} is not installed. raw2reel needs ffmpeg, see https://ffmpeg.org/download.html")
+        raise Problem(f"{cmd[0]} is not installed. shotpost needs ffmpeg, see https://ffmpeg.org/download.html")
     if done.returncode:
         raise Problem(done.stderr[-2000:])
     return done

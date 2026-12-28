@@ -32,7 +32,7 @@ def saved(name):
 def load(site):
     account = saved(site)
     if not account:
-        raise Problem(f"not signed in to {site} yet. Run: raw2reel setup {site}")
+        raise Problem(f"not signed in to {site} yet. Run: shotpost setup {site}")
     return account
 
 
@@ -50,7 +50,7 @@ def warn_ending(site):
     """Say when a sign-in is about to end, while there is still time to renew it."""
     ends = saved(site).get("ends")
     if ends and ends - time.time() < WARN_DAYS * 86400:
-        print(f"NOTE the {site} sign-in ends on {day(ends)}. Before then, run: raw2reel setup {site}")
+        print(f"NOTE the {site} sign-in ends on {day(ends)}. Before then, run: shotpost setup {site}")
 
 
 def verifier_and_challenge(hexadecimal=False):

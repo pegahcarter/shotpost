@@ -3,8 +3,8 @@
 import pytest
 from fakes import FAKES
 
-from raw2reel.errors import Problem
-from raw2reel.posting.sites import SITES
+from shotpost.errors import Problem
+from shotpost.posting.sites import SITES
 
 every_site = pytest.mark.parametrize("site", FAKES)
 public = [site for site in FAKES if site != "tiktok"]  # TikTok gets a draft, so a second one does no harm
@@ -29,7 +29,7 @@ def test_an_expired_sign_in_stops_before_anything_is_posted_anywhere(sites, site
     sites[site].expired = True
     with pytest.raises(Problem) as stopped:
         sites.send(*FAKES)
-    assert f"raw2reel setup {site}" in str(stopped.value)
+    assert f"shotpost setup {site}" in str(stopped.value)
     assert not any(sites[name].got for name in FAKES)
 
 
@@ -56,7 +56,7 @@ def test_a_post_whose_answer_was_lost_is_not_made_again(sites, site):
 
 @every_site
 def test_an_upload_is_not_read_into_memory_at_once(sites, site, monkeypatch):
-    from raw2reel.posting import send
+    from shotpost.posting import send
 
     monkeypatch.setattr(send, "prepare", lambda video, out: out.symlink_to(video))
     monkeypatch.setattr(send.pathlib.Path, "read_bytes", lambda path: pytest.fail(f"read all of {path}"))

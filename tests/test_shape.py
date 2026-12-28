@@ -1,6 +1,6 @@
 import pytest
 
-from raw2reel import fit, media, person
+from shotpost import fit, media, person
 
 
 @pytest.fixture

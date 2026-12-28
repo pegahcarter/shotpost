@@ -40,13 +40,13 @@ def signed_in(site):
     except Refused as e:
         if e.status != 401 and not re.search(site.expired, e.body):
             raise
-        raise Problem(f"{e}\nThe sign-in no longer works. Run: raw2reel setup {site.name}")
+        raise Problem(f"{e}\nThe sign-in no longer works. Run: shotpost setup {site.name}")
 
 
 def chosen(names):
     unknown = [name for name in names if name not in SITES]
     if unknown:
-        raise Problem(f"{', '.join(unknown)}: not a site raw2reel can post to. The sites are {', '.join(SITES)}")
+        raise Problem(f"{', '.join(unknown)}: not a site shotpost can post to. The sites are {', '.join(SITES)}")
     return [SITES[name]() for name in dict.fromkeys(names)]
 
 
@@ -54,7 +54,7 @@ def text_for(project, site):
     """The text in post.SITE.txt, or else in post.txt."""
     path = next((p for p in (project / f"post.{site.name}.txt", project / "post.txt") if p.exists()), None)
     if not path:
-        raise Problem(f"{project / 'post.txt'} is missing. Write it, or run: raw2reel text {project}")
+        raise Problem(f"{project / 'post.txt'} is missing. Write it, or run: shotpost text {project}")
     text = re.split(rf"^{NOTES}\s*$", path.read_text(encoding="utf-8"), maxsplit=1, flags=re.M)[0].strip()
     if not text:
         raise Problem(f"{path} is empty")

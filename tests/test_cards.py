@@ -1,7 +1,7 @@
 import pytest
 
-from raw2reel import cards
-from raw2reel.errors import Problem
+from shotpost import cards
+from shotpost.errors import Problem
 
 
 def dark_pixels(picture):
@@ -21,7 +21,7 @@ def test_only_text_under_the_heading_gets_the_background(tmp_path):
 
 @pytest.mark.parametrize("seconds, frames", [("", 60), ("1", 30), ("9", 60)])
 def test_a_card_covers_all_clips_of_its_shot_or_the_seconds_given(project, make_clip, seconds, frames):
-    from raw2reel.project import build
+    from shotpost.project import build
 
     make_clip(project.raw / "a.mp4")
     make_clip(project.raw / "b.mp4", color="blue")

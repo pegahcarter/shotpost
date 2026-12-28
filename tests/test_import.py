@@ -1,7 +1,7 @@
 import pytest
 
-from raw2reel.errors import Problem
-from raw2reel.project import importing
+from shotpost.errors import Problem
+from shotpost.project import importing
 
 
 @pytest.fixture

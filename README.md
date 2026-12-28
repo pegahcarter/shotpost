@@ -1,6 +1,6 @@
-# raw2reel
+# shotpost
 
-raw2reel turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and hands you a [Kdenlive](https://kdenlive.org) project to look over and export. Then it can post the result to seven sites.
+shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and hands you a [Kdenlive](https://kdenlive.org) project to look over and export. Then it can post the result to seven sites.
 
 Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips are uploaded only when you post them.
 
@@ -11,7 +11,7 @@ Everything runs on your own computer, on the processor. There is no graphics car
 You need Python 3.11 to 3.13 and [ffmpeg](https://ffmpeg.org/download.html). The package is not on PyPI yet, so install it from a copy of this repository:
 
 ```
-uv tool install --python 3.13 "./raw2reel[all]"
+uv tool install --python 3.13 "./shotpost[all]"
 ```
 
 `all` is large, because it brings the speech and person finders. You can take only what you use:
@@ -28,9 +28,9 @@ Without extras you can fit and crop clips by hand settings, make text cards, and
 ## Make a video
 
 ```
-raw2reel new eggs                       # writes eggs/shots.csv: the shots, in order
-raw2reel import eggs ~/Downloads/shoot  # asks which shot each clip is
-raw2reel build eggs --music song.mp3 --on-beat
+shotpost new eggs                       # writes eggs/shots.csv: the shots, in order
+shotpost import eggs ~/Downloads/shoot  # asks which shot each clip is
+shotpost build eggs --music song.mp3 --on-beat
 ```
 
 Open `eggs/eggs.kdenlive`, read the captions, and export. When you change a shot, build again: only the clips that changed are made again.
@@ -40,8 +40,8 @@ Open `eggs/eggs.kdenlive`, read the captions, and export. When you change a shot
 ## Post it
 
 ```
-raw2reel setup youtube
-raw2reel post eggs eggs.mp4 --to youtube,instagram,bluesky
+shotpost setup youtube
+shotpost post eggs eggs.mp4 --to youtube,instagram,bluesky
 ```
 
 It checks every sign-in, the length of the text and the size of the video for all sites first, shows you what goes where, and posts only after you type `post`. A video is never sent twice to a site that has it.
@@ -61,13 +61,13 @@ It checks every sign-in, the length of the text and the size of the video for al
 ## Single steps
 
 ```
-raw2reel vertical ~/Downloads/clips     # vertical copies of wide clips and photos
-raw2reel fit plan.csv --total 30        # clips cut to set lengths and joined
+shotpost vertical ~/Downloads/clips     # vertical copies of wide clips and photos
+shotpost fit plan.csv --total 30        # clips cut to set lengths and joined
 ```
 
 ## With an agent
 
-[skills/raw2reel](skills/raw2reel/SKILL.md) teaches Claude Code and other agents that read skills to edit with raw2reel. Copy the folder to `~/.claude/skills/`.
+[skills/shotpost](skills/shotpost/SKILL.md) teaches Claude Code and other agents that read skills to edit with shotpost. Copy the folder to `~/.claude/skills/`.
 
 ## Work on it
 
@@ -79,7 +79,7 @@ uv run ruff check && uv run ruff format --check
 
 Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `kdenlive.py` writes the project, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
 
-A function that can't go on raises `raw2reel.Problem`, with a message that says what to fix.
+A function that can't go on raises `shotpost.Problem`, with a message that says what to fix.
 
 ## License
 

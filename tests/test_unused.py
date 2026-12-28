@@ -1,4 +1,4 @@
-from raw2reel.project import build, folder, importing
+from shotpost.project import build, folder, importing
 
 
 def test_import_names_the_files_it_cannot_read(tmp_path, make_clip, capsys):

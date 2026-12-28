@@ -1,8 +1,8 @@
 import pytest
 
-from raw2reel import montage
-from raw2reel.errors import Problem
-from raw2reel.project import folder
+from shotpost import montage
+from shotpost.errors import Problem
+from shotpost.project import folder
 
 
 def test_an_unknown_kind_stops_instead_of_dropping_the_clip(project):

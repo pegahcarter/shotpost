@@ -1,11 +1,11 @@
-"""A project's settings, from raw2reel.toml."""
+"""A project's settings, from shotpost.toml."""
 
 import dataclasses
 import tomllib
 
 from .errors import Problem
 
-FILE = "raw2reel.toml"
+FILE = "shotpost.toml"
 
 
 @dataclasses.dataclass(frozen=True)

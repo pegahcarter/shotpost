@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from raw2reel import sound
+from shotpost import sound
 
 LINE = "flite=text='If you trip over a crack in the sidewalk':voice=slt"  # speech from 1.2 to 3.3 s once delayed
 

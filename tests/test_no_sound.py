@@ -1,6 +1,6 @@
 import pytest
 
-from raw2reel.errors import Problem
+from shotpost.errors import Problem
 
 
 @pytest.mark.parametrize("kind", ["talk", "voice"])

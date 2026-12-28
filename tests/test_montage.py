@@ -1,13 +1,13 @@
 import pytest
 
-from raw2reel import cli, media
+from shotpost import cli, media
 
 
 @pytest.fixture
 def run(tmp_path, monkeypatch):
     def main(*args):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr("sys.argv", ["raw2reel", *args])
+        monkeypatch.setattr("sys.argv", ["shotpost", *args])
         cli.main()
 
     return main

@@ -1288,7 +1288,7 @@ wheels = [
 ]
 
 [[package]]
-name = "raw2reel"
+name = "shotpost"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -1335,7 +1335,7 @@ requires-dist = [
     { name = "mediapipe", marker = "extra == 'person'", specifier = ">=0.10.20" },
     { name = "pillow", specifier = ">=11" },
     { name = "pillow-heif", marker = "extra == 'photos'", specifier = ">=0.20" },
-    { name = "raw2reel", extras = ["speech", "person", "beats", "photos"], marker = "extra == 'all'" },
+    { name = "shotpost", extras = ["speech", "person", "beats", "photos"], marker = "extra == 'all'" },
 ]
 provides-extras = ["speech", "person", "beats", "photos", "all"]
 

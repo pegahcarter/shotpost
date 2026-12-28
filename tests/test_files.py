@@ -1,8 +1,8 @@
 import pytest
 
-from raw2reel import shotlist
-from raw2reel.errors import Problem
-from raw2reel.project import folder
+from shotpost import shotlist
+from shotpost.errors import Problem
+from shotpost.project import folder
 
 
 def test_a_file_saved_by_excel_reads_the_same(project):

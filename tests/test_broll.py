@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from raw2reel import beats, fit, media
+from shotpost import beats, fit, media
 
 
 @pytest.fixture

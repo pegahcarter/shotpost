@@ -1,6 +1,6 @@
 # Editing
 
-A project is a folder. `raw2reel new eggs` makes one with a `shots.csv`, and `raw2reel new toast --like eggs` starts from the shots and settings of another.
+A project is a folder. `shotpost new eggs` makes one with a `shots.csv`, and `shotpost new toast --like eggs` starts from the shots and settings of another.
 
 ## The shot list
 
@@ -26,11 +26,11 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 
 ## Importing
 
-`raw2reel import eggs FOLDER` goes through the clips, suggests a shot for each by comparing what is said with the scripts, and copies them into `eggs/raw`. `--shot NAME` gives all the clips to one shot without asking. Imports add up, and clips that are already there are skipped. A broll shot keeps every clip; any other shot keeps the last one. `--replace` starts over. Your originals are never changed.
+`shotpost import eggs FOLDER` goes through the clips, suggests a shot for each by comparing what is said with the scripts, and copies them into `eggs/raw`. `--shot NAME` gives all the clips to one shot without asking. Imports add up, and clips that are already there are skipped. A broll shot keeps every clip; any other shot keeps the last one. `--replace` starts over. Your originals are never changed.
 
 ## Building
 
-`raw2reel build eggs` writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`.
+`shotpost build eggs` writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`.
 
 **Speech.** A pause is a part under -35 dB in which a voice detector hears no one, so quiet words stay in. Pauses over 0.9 seconds are shortened to about half a second, and all speech gets the same loudness. A clip that is too long for its `seconds` is sped up at most 1.15 times. Words are never cut.
 
@@ -42,7 +42,7 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 
 ## Settings
 
-Put a `raw2reel.toml` in the project, or in the folder above it to share it between projects.
+Put a `shotpost.toml` in the project, or in the folder above it to share it between projects.
 
 ```toml
 language = "en"               # of the speech
@@ -59,10 +59,10 @@ post_text = """
 """
 ```
 
-`{opening}` stands for the script of the shot with that name. `raw2reel text eggs` fills them in and writes `post.txt`.
+`{opening}` stands for the script of the shot with that name. `shotpost text eggs` fills them in and writes `post.txt`.
 
 ## Clips without a project
 
-`raw2reel fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`.
+`shotpost fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`.
 
-`raw2reel vertical CLIPS` only makes wide clips and photos vertical. The rest of each clip stays the same.
+`shotpost vertical CLIPS` only makes wide clips and photos vertical. The rest of each clip stays the same.

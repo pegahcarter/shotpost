@@ -8,9 +8,9 @@ import threading
 import fakes
 import pytest
 
-from raw2reel import files
-from raw2reel.posting import accounts, send, web
-from raw2reel.project import build, folder
+from shotpost import files
+from shotpost.posting import accounts, send, web
+from shotpost.project import build, folder
 
 
 def ffmpeg(*args):
@@ -84,7 +84,7 @@ def sites(tmp_path, monkeypatch):
     monkeypatch.setattr(files, "CONFIG", tmp_path / "config")
     monkeypatch.setattr(send, "prepare", lambda video, out: out.write_bytes(video.read_bytes()))
     monkeypatch.setattr(send, "duration", lambda _: 60)
-    monkeypatch.setattr("raw2reel.posting.sites.bluesky.shape", lambda _: (1080, 1920))
+    monkeypatch.setattr("shotpost.posting.sites.bluesky.shape", lambda _: (1080, 1920))
     monkeypatch.setattr("builtins.input", lambda _: "post")
     monkeypatch.setattr(web.time, "sleep", lambda _: None)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), fakes.handler(found.fakes))
@@ -93,7 +93,7 @@ def sites(tmp_path, monkeypatch):
     for name, kind in fakes.FAKES.items():
         fake = found.fakes[name] = kind()
         fake.url = f"{root}/{name}"
-        module = importlib.import_module(f"raw2reel.posting.sites.{name}")
+        module = importlib.import_module(f"shotpost.posting.sites.{name}")
         for (where, constant), path in fake.patch(module).items():
             monkeypatch.setattr(where, constant, f"{fake.url}/{path}".replace(f"{name}/../", "").rstrip("/"))
         accounts.save(name, fake.account)

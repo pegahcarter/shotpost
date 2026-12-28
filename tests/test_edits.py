@@ -1,8 +1,8 @@
 import pytest
 
-from raw2reel import fit, shotlist
-from raw2reel.errors import Problem
-from raw2reel.project import folder
+from shotpost import fit, shotlist
+from shotpost.errors import Problem
+from shotpost.project import folder
 
 
 def row(**values):

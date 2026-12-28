@@ -50,7 +50,7 @@ class TikTok(Site):
         if "access_token" not in answer:
             raise Problem(
                 f"TikTok refused the sign-in: {answer.get('error_description') or answer.get('error')}. "
-                "Run raw2reel setup tiktok again"
+                "Run shotpost setup tiktok again"
             )
         accounts.save(
             self.name,

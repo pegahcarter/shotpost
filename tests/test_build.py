@@ -3,10 +3,10 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from raw2reel import cache
-from raw2reel import media as ff
-from raw2reel.errors import Problem
-from raw2reel.project import build, versions
+from shotpost import cache
+from shotpost import media as ff
+from shotpost.errors import Problem
+from shotpost.project import build, versions
 
 
 @pytest.fixture

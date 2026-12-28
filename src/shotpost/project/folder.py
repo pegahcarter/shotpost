@@ -41,7 +41,7 @@ def new(project, like=None):
 def read_shots(project):
     path = project / "shots.csv"
     if not path.exists():
-        raise Problem(f"{path} is missing. Run: raw2reel new {project}")
+        raise Problem(f"{path} is missing. Run: shotpost new {project}")
     return check_kinds(read_csv(path), "shot", KINDS)
 
 
