@@ -2,7 +2,7 @@
 
 ## The text
 
-`shotpost text eggs` drafts the text for every site and writes one file for each, such as `post.youtube.txt`. The title is the first sentence said in the video, the rest of what is said follows, and hashtags come at the end: first your own from the `hashtags` setting, then the words the video is most about. Each draft is cut to what its site takes, so Bluesky's is short.
+`shotpost text my-video` drafts the text for every site and writes one file for each, such as `post.youtube.txt`. The title is the first sentence said in the video, the rest of what is said follows, and hashtags come at the end: first your own from the `hashtags` setting, then the words the video is most about. Each draft is cut to what its site takes, so Bluesky's is short.
 
 The drafts are made by counting words, not by a language model, so edit them. A draft that you changed is kept when you run it again, unless you add `--replace`. Finding hashtags works for English only. `--to youtube,bluesky` drafts only for those.
 
@@ -29,11 +29,11 @@ You can also write one text for every site yourself, in `post.txt`. A site's own
 
 ```
 shotpost sites
-shotpost post eggs --to youtube --at 2027-01-07T17:00:00-08:00
-shotpost post eggs --to instagram,facebook,tiktok
+shotpost post my-video --to youtube --at 2027-01-07T17:00:00-08:00
+shotpost post my-video --to instagram,facebook,tiktok
 ```
 
-It posts the video that `shotpost render` made. To post another, such as one exported from Kdenlive, name it after the project: `shotpost post eggs export.mp4 --to youtube`.
+It posts the video that `shotpost render` made. To post another, such as one exported from Kdenlive, name it after the project: `shotpost post my-video export.mp4 --to youtube`.
 
 `--privacy` and `--at` work on YouTube only, so shotpost refuses them together with a site that would show the video right away.
 
