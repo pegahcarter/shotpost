@@ -1,7 +1,6 @@
 """Reading and writing files, and where shotpost keeps its own."""
 
 import csv
-import io
 import pathlib
 import uuid
 
@@ -36,11 +35,3 @@ def read_csv(path):
     """The rows of a CSV file, also when a spreadsheet saved it with a byte order mark."""
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f, skipinitialspace=True))
-
-
-def write_csv(path, header, rows):
-    out = io.StringIO()
-    writer = csv.writer(out)
-    writer.writerow(header)
-    writer.writerows(rows)
-    save(path, out.getvalue().encode())

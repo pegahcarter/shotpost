@@ -11,7 +11,7 @@ import zipfile
 from .. import crop, settings, words
 from ..errors import Problem
 from ..media import PHOTO, PHOTO_SECONDS, SOUND, VIDEO, ffprobe, is_photo
-from .folder import read_shots, read_takes, write_takes
+from .folder import read_shots, write_clips
 
 MEDIA = VIDEO | PHOTO | SOUND
 HDR = "arib-std-b67", "smpte2084"
@@ -65,8 +65,8 @@ def fits(path, row):
 
 def ask(path, rows, likely, scratch):
     """The row the person picks for path, or None to skip it."""
-    menu = "\n".join(f"  {i}. {r['shot']} ({r['kind']})" for i, r in enumerate(rows, 1))
-    hint = f", Enter = {rows[likely - 1]['shot']}" if likely else ""
+    menu = "\n".join(f"  {i}. {r['name']} ({r['kind']})" for i, r in enumerate(rows, 1))
+    hint = f", Enter = {rows[likely - 1]['name']}" if likely else ""
     while True:
         answer = input(f"  shot number (p = play, s = skip, ? = list{hint}): ").strip().lower() or str(likely or "")
         if answer == "?":
@@ -83,9 +83,9 @@ def ask(path, rows, likely, scratch):
 
 def chosen(rows, shot, clips):
     """The row named shot, if every clip can be used for it."""
-    row = next((r for r in rows if r["shot"] == shot), None)
+    row = next((r for r in rows if r["name"] == shot), None)
     if not row:
-        raise Problem(f"{shot} is not in shots.csv. The shots are {', '.join(r['shot'] for r in rows)}")
+        raise Problem(f"{shot} is not in {settings.FILE}. The shots are {', '.join(r['name'] for r in rows)}")
     if len(clips) > 1 and row["kind"] != "broll":
         raise Problem(f"{shot} takes one clip, because it is a {row['kind']} shot, and there are {len(clips)}")
     for path in clips:
@@ -94,19 +94,19 @@ def chosen(rows, shot, clips):
     return row
 
 
-def add(project, path, rows, row, takes):
-    """Copy path into the project as a take of row. Returns the takes with it."""
+def add(project, path, rows, row, clips):
+    """Copy path into the project as a clip of row, and note it in clips, {shot: [file in raw]}."""
     raw = project / "raw"
     number = max((int(m[1]) for m in (re.search(r"_(\d+)$", p.stem) for p in raw.iterdir()) if m), default=0) + 1
-    name = f"{rows.index(row) + 1:02d}_{row['shot']}_{number:03d}{path.suffix.lower()}"
+    name = f"{rows.index(row) + 1:02d}_{row['name']}_{number:03d}{path.suffix.lower()}"
     shutil.copy2(path, raw / name)
-    if row["kind"] != "broll":  # one take per shot, the last one picked; broll shots keep every clip
-        for _, old in [t for t in takes if t[0] == row["shot"]]:
+    kept = clips.get(row["name"], [])
+    if row["kind"] != "broll":  # one clip per shot, the last one picked; broll shots keep every clip
+        for old in kept:
             print(f"  takes the place of {old}, which stays in {raw} but is no longer used")
-        takes = [t for t in takes if t[0] != row["shot"]]
-    takes = [*takes, (row["shot"], name)]
-    write_takes(project, takes)  # after every answer, so stopping halfway keeps the ones given
-    return takes
+        kept = []
+    clips[row["name"]] = [*kept, name]
+    write_clips(project, clips)  # after every answer, so stopping halfway keeps the ones given
 
 
 def import_clips(project, sources, shot=None, replace=False):
@@ -114,19 +114,21 @@ def import_clips(project, sources, shot=None, replace=False):
     rows, options = read_shots(project), settings.load(project)
     raw = project / "raw"
     raw.mkdir(exist_ok=True)
-    takes = [] if replace else read_takes(project)
+    clips = {} if replace else {r["name"]: r["clips"] for r in rows if r["clips"]}
     with tempfile.TemporaryDirectory() as tmp:
         scratch = pathlib.Path(tmp)
-        clips = [(probe(p), p) for p in gather(sources, scratch)]
-        clips.sort(key=lambda c: (is_photo(c[1]), c[0]["format"].get("tags", {}).get("creation_time", ""), c[1].name))
-        if not clips:
+        found = [(probe(p), p) for p in gather(sources, scratch)]
+        found.sort(key=lambda c: (is_photo(c[1]), c[0]["format"].get("tags", {}).get("creation_time", ""), c[1].name))
+        if not found:
             raise Problem("no video, audio or photo files found")
-        row = chosen(rows, shot, [path for _, path in clips]) if shot else None
-        for n, (meta, path) in enumerate(clips, 1):
-            print(f"\n[{n}/{len(clips)}] {path.name}, {float(meta['format']['duration']):.1f}s")
-            known = next(
-                (t for t in takes if (raw / t[1]).exists() and filecmp.cmp(path, raw / t[1], shallow=False)), None
-            )
+        row = chosen(rows, shot, [path for _, path in found]) if shot else None
+        for n, (meta, path) in enumerate(found, 1):
+            print(f"\n[{n}/{len(found)}] {path.name}, {float(meta['format']['duration']):.1f}s")
+            known = [
+                name
+                for name, files in clips.items()
+                if any((raw / f).exists() and filecmp.cmp(path, raw / f, shallow=False) for f in files)
+            ]
             if known:
                 print(f"  already imported as {known[0]}")
                 continue
@@ -143,9 +145,9 @@ def import_clips(project, sources, shot=None, replace=False):
                     print(f'  heard: "{heard[:90]}"')
                 row = ask(path, rows, guess(path, rows, heard), scratch)
             if row:
-                takes = add(project, path, rows, row, takes)
-    lacking = [r["shot"] for r in rows if r["kind"] != "photo" and r["shot"] not in dict(takes)]
+                add(project, path, rows, row, clips)
+    lacking = [r["name"] for r in rows if r["kind"] != "photo" and not clips.get(r["name"])]
     print(
-        f"\n{len(takes)} clips in this project, kept in {raw}."
+        f"\n{sum(map(len, clips.values()))} clips in this project, kept in {raw}."
         + (f" No clip for: {', '.join(lacking)}" if lacking else "")
     )

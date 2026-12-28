@@ -11,7 +11,7 @@ from shotpost.errors import Problem
 @pytest.mark.parametrize(
     "command, message",
     [
-        (["build", "gone"], "shots.csv is missing. Run: shotpost new"),
+        (["build", "gone"], "shotpost.toml is missing"),
         (["post", "gone", "v.mp4", "--to", "myspace"], "myspace: not a site shotpost can post to"),
         (["setup", "myspace"], "myspace: not a site shotpost can post to"),
     ],

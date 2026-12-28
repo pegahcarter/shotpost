@@ -6,7 +6,7 @@ from shotpost.project import folder
 
 
 def row(**values):
-    return [dict(dict(shot="eggs", kind="broll"), **values)]
+    return [dict(dict(name="eggs", kind="broll"), **values)]
 
 
 @pytest.mark.parametrize(
@@ -19,7 +19,7 @@ def row(**values):
     ],
 )
 def test_a_setting_that_does_nothing_is_reported(capsys, values, said):
-    shotlist.check_edits(row(**values), "shot")
+    shotlist.check_edits(row(**values), "name")
     assert f"NOTE eggs: {said}" in capsys.readouterr().out
 
 
@@ -28,20 +28,20 @@ def test_a_setting_that_does_nothing_is_reported(capsys, values, said):
 )
 def test_a_number_that_cannot_work_stops(values):
     with pytest.raises(Problem, match="eggs: "):
-        shotlist.check_edits(row(**values), "shot")
+        shotlist.check_edits(row(**values), "name")
 
 
 def test_normal_settings_say_nothing(capsys):
-    shotlist.check_edits(row(seconds="2", weight="1", max_speed="1.5", crop="0", **{"from": "0"}), "shot")
-    shotlist.check_edits(row(kind="talk", seconds="", weight="", uncut="3", remove="2-6.6"), "shot")
-    shotlist.check_edits(row(kind="photo", seconds="fill", crop="50"), "shot")
+    shotlist.check_edits(row(seconds="2", weight="1", max_speed="1.5", crop="0", **{"from": "0"}), "name")
+    shotlist.check_edits(row(kind="talk", seconds="", weight="", uncut="3", remove="2-6.6"), "name")
+    shotlist.check_edits(row(kind="photo", seconds="fill", crop="50"), "name")
     assert capsys.readouterr().out == ""
 
 
 def test_a_new_episode_starts_without_notes(tmp_path, capsys):
     folder.new(tmp_path / "ep01")
     capsys.readouterr()
-    shotlist.check_edits(folder.read_shots(tmp_path / "ep01"), "shot")
+    shotlist.check_edits(folder.read_shots(tmp_path / "ep01"), "name")
     assert capsys.readouterr().out == ""
 
 

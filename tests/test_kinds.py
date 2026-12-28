@@ -6,13 +6,13 @@ from shotpost.project import folder
 
 
 def test_an_unknown_kind_stops_instead_of_dropping_the_clip(project):
-    project.shots(dict(shot="onions", kind="brol"))
+    project.shots(dict(name="onions", kind="brol"))
     with pytest.raises(Problem, match='onions: kind is "brol"'):
         folder.read_shots(project.path)
 
 
 def test_capitals_and_spaces_in_a_kind_do_not_matter(project):
-    project.shots(dict(shot="intro", kind=" Talk "))
+    project.shots(dict(name="intro", kind=" Talk "))
     assert folder.read_shots(project.path)[0]["kind"] == "talk"
 
 

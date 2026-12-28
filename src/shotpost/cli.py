@@ -26,7 +26,7 @@ def import_clips(args):
 def build(args):
     from .project.build import build
 
-    build(args.project, args.music, args.on_beat, args.opening)
+    build(args.project)
 
 
 def text(args):
@@ -92,7 +92,7 @@ def parser():
         p.set_defaults(run=run)
         return p
 
-    p = command("new", new, "start a project: write the shot list to edit")
+    p = command("new", new, "start a project: write the file with its shots and settings")
     p.add_argument("project", type=file_path)
     p.add_argument("--like", type=file_path, metavar="PROJECT", help="copy the shots and settings of this project")
 
@@ -104,16 +104,6 @@ def parser():
 
     p = command("build", build, "fit the clips, add captions, cards and music, and write a Kdenlive project")
     p.add_argument("project", type=file_path)
-    p.add_argument("--music", type=file_path, metavar="SONG")
-    p.add_argument(
-        "--on-beat",
-        type=int,
-        nargs="?",
-        const=2,
-        metavar="N",
-        help="cut on every Nth beat of the song (2, the main beats, if N is left out)",
-    )
-    p.add_argument("--opening", type=file_path, metavar="SOUND", help="a short sound at the start")
 
     p = command("text", text, "write post.txt from the post_text setting and the shots' scripts")
     p.add_argument("project", type=file_path)

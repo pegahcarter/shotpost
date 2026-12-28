@@ -13,8 +13,10 @@ from shotpost.project import build, versions
 def built(project, make_clip):
     make_clip(project.raw / "a.mp4")
     make_clip(project.raw / "b.mp4", color="blue")
-    project.takes(("onions", "a.mp4"), ("eggs", "b.mp4"))
-    project.shots(dict(shot="onions", kind="broll", seconds=1), dict(shot="eggs", kind="broll", seconds=1))
+    project.shots(
+        dict(name="onions", kind="broll", seconds=1, clips=["a.mp4"]),
+        dict(name="eggs", kind="broll", seconds=1, clips=["b.mp4"]),
+    )
     project.build()
     return project
 
@@ -41,20 +43,22 @@ def test_the_project_plays_clips_that_exist(built):
         (dict(max_speed="fast"), {}, 'eggs: max_speed "fast"'),
         (dict(remove="6-2"), {}, 'eggs: remove "6-2"'),
         (dict(seconds="long"), {}, 'eggs: seconds "long"'),
-        ({}, dict(music=pathlib.Path("missing.mp3")), "missing.mp3 does not exist"),
+        ({}, dict(music="missing.mp3"), "missing.mp3 does not exist"),
     ],
 )
 def test_a_wrong_setting_stops_before_anything_changes(built, row, options, message):
-    built.shots(dict(shot="onions", kind="broll", seconds=1), {"shot": "eggs", "kind": "broll", "seconds": 1, **row})
+    built.shots(
+        dict(name="onions", kind="broll", seconds=1), {"name": "eggs", "kind": "broll", "seconds": 1, **row}, **options
+    )
     before = files(built.path)
     with pytest.raises(Problem, match=message):
-        built.build(**options)
+        built.build()
     assert files(built.path) == before
 
 
 def test_a_build_that_fails_halfway_leaves_the_last_one(built, monkeypatch):
     before = files(built.path / "build")
-    built.shots(dict(shot="onions", kind="broll", seconds=0.5))
+    built.shots(dict(name="onions", kind="broll", seconds=0.5))
     monkeypatch.setattr(build, "write_project", lambda *_: ff.run("ffmpeg", "-no_such_option"))
     with pytest.raises(Problem):
         built.build()
@@ -78,7 +82,7 @@ def test_a_renamed_project_folder_keeps_its_changed_project_and_clips(built, tmp
     assert versions.next_version(built.path) == (file, built.path / "build")
     file.write_text(file.read_text() + "<!-- edited -->")
     before = files(built.path / "build")
-    built.shots(dict(shot="onions", kind="broll", seconds=0.5))
+    built.shots(dict(name="onions", kind="broll", seconds=0.5))
     built.build()
     assert files(built.path / "build") == before
     assert (built.path / "ep02-2.kdenlive").exists()
@@ -88,7 +92,7 @@ def test_a_project_changed_in_kdenlive_is_left_alone(built, capsys):
     file = built.path / "ep01.kdenlive"
     file.write_text(file.read_text() + "<!-- edited -->")
     before = files(built.path / "build"), file.read_bytes()
-    built.shots(dict(shot="onions", kind="broll", seconds=0.5))
+    built.shots(dict(name="onions", kind="broll", seconds=0.5))
     built.build()
     built.build()
     assert (files(built.path / "build"), file.read_bytes()) == before

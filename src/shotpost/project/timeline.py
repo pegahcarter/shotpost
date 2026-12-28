@@ -4,7 +4,6 @@ import itertools
 
 from ..media import FPS, PHOTO_SECONDS, duration, ffmpeg
 from ..sound import level, speech
-from .folder import read_takes
 
 BROLL_MIN = 1.5  # seconds per broll clip, at least
 
@@ -12,16 +11,13 @@ BROLL_MIN = 1.5  # seconds per broll clip, at least
 def plan(project, rows, voice_seconds):
     """One dict per clip in video order, with the seconds it should last. Talk lasts as long as its speech, and broll
     shares out the length of the voiceover by weight. Shots with their own seconds keep them."""
-    takes = {}
-    for shot, file in read_takes(project):
-        takes.setdefault(shot, []).append(file)
     items = []
     for r in rows:
         if r["kind"] == "voice":
             continue
-        files = takes.get(r["shot"], [])
+        files = r["clips"]
         if not files and r["kind"] != "photo":
-            print(f"WARNING no clip for {r['shot']}; leaving it out")
+            print(f"WARNING no clip for {r['name']}; leaving it out")
         for name in files:
             fixed = float(r["seconds"]) / len(files) if r.get("seconds") else None
             items.append(dict(r, file=f"raw/{name}", weight=float(r.get("weight") or 1) / len(files), fixed=fixed))

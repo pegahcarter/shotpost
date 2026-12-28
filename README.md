@@ -28,14 +28,14 @@ Without extras you can fit and crop clips by hand settings, make text cards, and
 ## Make a video
 
 ```
-shotpost new eggs                       # writes eggs/shots.csv: the shots, in order
+shotpost new eggs                       # writes eggs/shotpost.toml: the shots and settings
 shotpost import eggs ~/Downloads/shoot  # asks which shot each clip is
-shotpost build eggs --music song.mp3 --on-beat
+shotpost build eggs
 ```
 
 Open `eggs/eggs.kdenlive`, read the captions, and export. When you change a shot, build again: only the clips that changed are made again.
 
-[Editing](docs/editing.md) explains the shot list, cards, captions, music and settings.
+`shotpost.toml` is the only file you edit. It has the shots in order, what is said in them, the song and every setting. [Editing](docs/editing.md) explains them all.
 
 ## Post it
 

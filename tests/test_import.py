@@ -23,7 +23,7 @@ def answer(project, monkeypatch):
 
         return run
 
-    project.shots(dict(shot="onions", kind="broll"), dict(shot="closing", kind="talk"))
+    project.shots(dict(name="onions", kind="broll"), dict(name="closing", kind="talk"))
     return answers
 
 
@@ -31,9 +31,8 @@ def test_a_second_import_adds_to_the_first(project, answer, make_clip, tmp_path)
     a, b = make_clip(tmp_path / "a.mp4"), make_clip(tmp_path / "b.mp4", color="blue")
     answer("1")(a)
     answer("1")(b)
-    takes = project.read_takes()
-    assert [shot for shot, _ in takes] == ["onions", "onions"]
-    assert [(project.raw / file).read_bytes() for _, file in takes] == [a.read_bytes(), b.read_bytes()]
+    assert list(project.clips()) == ["onions"]
+    assert [(project.raw / file).read_bytes() for file in project.clips()["onions"]] == [a.read_bytes(), b.read_bytes()]
 
 
 def test_stopping_halfway_keeps_the_answers_and_the_next_run_skips_them(project, answer, make_clip, tmp_path):
@@ -41,16 +40,17 @@ def test_stopping_halfway_keeps_the_answers_and_the_next_run_skips_them(project,
         make_clip(tmp_path / "shoot" / f"{color}.mp4", color=color)
     with pytest.raises(KeyboardInterrupt):
         answer("1", "1")(tmp_path / "shoot")
-    assert len(project.read_takes()) == 2
+    assert len(project.clips()["onions"]) == 2
     answer("1")(tmp_path / "shoot")
-    assert len(project.read_takes()) == 3
+    assert len(project.clips()["onions"]) == 3
 
 
 def test_a_new_talking_take_replaces_the_old_one_and_says_so(project, answer, make_clip, tmp_path, capsys):
     answer("2")(make_clip(tmp_path / "a.mp4"))
-    old = project.read_takes()[0][1]
+    [old] = project.clips()["closing"]
     answer("2")(make_clip(tmp_path / "b.mp4", color="blue"))
-    assert len(project.read_takes()) == 1 and project.read_takes()[0][1] != old
+    [now] = project.clips()["closing"]
+    assert now != old
     assert f"takes the place of {old}" in capsys.readouterr().out
     assert (project.raw / old).exists()
 
@@ -59,18 +59,28 @@ def test_replace_starts_over(project, answer, make_clip, tmp_path):
     clip = make_clip(tmp_path / "a.mp4")
     answer("1")(clip)
     answer("2")(clip, replace=True)
-    assert [shot for shot, _ in project.read_takes()] == ["closing"]
+    assert list(project.clips()) == ["closing"]
 
 
 def test_a_named_shot_is_not_asked_about(project, answer, make_clip, tmp_path):
     clips = make_clip(tmp_path / "a.mp4"), make_clip(tmp_path / "b.mp4", color="blue")
     importing.import_clips(project.path, clips, shot="onions")
-    assert [shot for shot, _ in project.read_takes()] == ["onions", "onions"]
+    assert len(project.clips()["onions"]) == 2
 
 
-@pytest.mark.parametrize("shot, message", [("carrots", "not in shots.csv"), ("closing", "takes one clip")])
+@pytest.mark.parametrize("shot, message", [("carrots", "not in shotpost.toml"), ("closing", "takes one clip")])
 def test_a_named_shot_has_to_fit_the_clips(answer, project, make_clip, tmp_path, shot, message):
     clips = make_clip(tmp_path / "a.mp4"), make_clip(tmp_path / "b.mp4")
     with pytest.raises(Problem, match=message):
         importing.import_clips(project.path, clips, shot=shot)
-    assert project.read_takes() == []
+    assert project.clips() == {}
+
+
+def test_an_import_keeps_the_rest_of_the_project_file(project, make_clip, tmp_path):
+    file = project.path / "shotpost.toml"
+    file.write_text('# mine\ncard_color = "red" # and this\n\n[[shot]]\nname = "eggs" # soft\nkind = "broll"\n')
+    importing.import_clips(project.path, [make_clip(tmp_path / "a.mp4")], shot="eggs")
+    assert file.read_text() == (
+        '# mine\ncard_color = "red" # and this\n\n[[shot]]\nname = "eggs" # soft\nkind = "broll"\n'
+        'clips = ["01_eggs_001.mp4"]\n'
+    )
