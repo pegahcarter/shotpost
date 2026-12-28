@@ -61,6 +61,7 @@ class Session:
 class Bluesky(Site):
     name = "bluesky"
     about = "public, right away"
+    hashtags = 2
     limits = Limits(characters=300, seconds=600, bytes=300_000_000)
 
     def setup(self):

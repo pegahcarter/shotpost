@@ -1,4 +1,4 @@
-"""The files of a project folder that you edit: shotpost.toml and post.txt."""
+"""The project file, shotpost.toml."""
 
 import tomlkit
 
@@ -9,12 +9,11 @@ from ..shotlist import EDITS, check_kinds
 
 KINDS = "talk", "broll", "voice", "photo"
 KEYS = "name", "kind", "script", "seconds", "weight", *EDITS, "card", "card_color", "card_seconds", "clips"
-NOTES = "---"  # in post.txt: what follows this line is for you and is never posted
 NEW = """\
 # Settings for the whole video. Take the # away from a line to use it.
 # music = "song.mp3"
 # on_beat = 2            # end shots on the main beats of the song
-# post_text = "{opening} #hashtag"
+# hashtags = "#cooking"
 
 # The shots, in the order of the video. "shotpost import" fills in their clips.
 
@@ -104,24 +103,3 @@ def write_clips(project, clips):
         else:
             shot.pop("clips", None)
     save(path, tomlkit.dumps(doc).encode())
-
-
-def write_post(project, replace=False):
-    """Write post.txt from the post_text setting and the scripts of the shots it names."""
-    file, template = project / settings.FILE, settings.load(project).post_text
-    if not template:
-        raise Problem(
-            f'set post_text in {file} first, such as post_text = "{{opening}} #cooking", '
-            f"or write {project / 'post.txt'} yourself"
-        )
-    text = template
-    for shot in read_shots(project):
-        text = text.replace(f"{{{shot['name']}}}", shot.get("script") or "")
-    path, text = project / "post.txt", text.strip() + "\n"
-    if path.exists() and path.read_text(encoding="utf-8") != text and not replace:
-        raise Problem(
-            f"{path} is different from what {file.name} gives, so it may have your changes and stays as it is. "
-            "Add --replace to write it again"
-        )
-    save(path, text.encode())
-    print(text)

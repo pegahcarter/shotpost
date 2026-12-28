@@ -9,12 +9,13 @@ import tempfile
 from ..errors import Problem
 from ..files import need_files, save
 from ..media import duration
-from ..project.folder import NOTES
 from . import accounts
 from .site import UNSURE, Post
 from .sites import SITES
 from .video import prepare
 from .web import Refused
+
+NOTES = "---"  # in a text file: what follows this line is for you and is never posted
 
 
 class Record:

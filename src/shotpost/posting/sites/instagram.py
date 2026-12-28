@@ -10,6 +10,7 @@ class Instagram(Site):
     name = "instagram"
     about = "public, right away"
     # Instagram announced a limit of 5 hashtags in December 2025; its API reference still says 30
+    hashtags = 5
     limits = Limits(characters=2200, hashtags=5, names=20, shortest=3, seconds=900, bytes=300_000_000)
 
     def setup(self):

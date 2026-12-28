@@ -43,10 +43,12 @@ To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export th
 
 ```
 shotpost setup youtube
+shotpost text eggs                      # drafts the text and hashtags for each site
+shotpost cover eggs                     # makes a cover from a frame and a title
 shotpost post eggs --to youtube,instagram,bluesky
 ```
 
-It checks every sign-in, the length of the text and the size of the video for all sites first, shows you what goes where, and posts only after you type `post`. A video is never sent twice to a site that has it.
+Edit the drafts first. `post` checks every sign-in, the length of the text and the size of the video for all sites first, shows you what goes where, and posts only after you type `post`. A video is never sent twice to a site that has it.
 
 | Site | What happens |
 | --- | --- |

@@ -57,16 +57,8 @@ card_background = "#1F2A44"
 cover_at = 12.5               # see Cover
 cover_title = "Freeze your eggs"
 clips_at_once = 3
-post_text = """
-{opening}
-
-{closing}
-
-#cooking #eggs
-"""
+hashtags = "#cooking"         # for the text drafts, see Posting
 ```
-
-`{opening}` stands for the script of the shot with that name. `shotpost text eggs` fills them in and writes `post.txt`.
 
 To use the same settings in several projects, put them in a `shotpost.toml` in the folder that holds the projects. A setting in a project's own file goes before it.
 

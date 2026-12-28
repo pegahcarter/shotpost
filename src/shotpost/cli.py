@@ -42,9 +42,11 @@ def cover(args):
 
 
 def text(args):
-    from .project.folder import write_post
+    from .posting.drafts import write_drafts
+    from .posting.send import chosen
+    from .posting.sites import SITES
 
-    write_post(args.project, args.replace)
+    write_drafts(args.project, chosen(args.to.split(",") if args.to else SITES), args.replace)
 
 
 def fit(args):
@@ -125,9 +127,10 @@ def parser():
     p = command("cover", cover, "make a cover picture from a frame of the video and a title")
     p.add_argument("project", type=file_path)
 
-    p = command("text", text, "write post.txt from the post_text setting and the shots' scripts")
+    p = command("text", text, "draft the text and hashtags for each site from what is said in the video")
     p.add_argument("project", type=file_path)
-    p.add_argument("--replace", action="store_true", help="write it again, without the changes made in it")
+    p.add_argument("--to", metavar="SITE,SITE", help="only for these sites")
+    p.add_argument("--replace", action="store_true", help="also write the ones again that you changed")
 
     p = command("fit", fit, "fit the clips of a plan.csv to set lengths and join them, without a project")
     p.add_argument("plan", type=file_path, metavar="plan.csv")

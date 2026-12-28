@@ -1,6 +1,31 @@
 # Posting
 
-Write `post.txt` in the project folder, or let `shotpost text` write it. The first line is also the title. Anything after a line with only `---` is a note to yourself and is never posted. A site can have its own text, such as `post.bluesky.txt`.
+## The text
+
+`shotpost text eggs` drafts the text for every site and writes one file for each, such as `post.youtube.txt`. The title is the first sentence said in the video, the rest of what is said follows, and hashtags come at the end: first your own from the `hashtags` setting, then the words the video is most about. Each draft is cut to what its site takes, so Bluesky's is short.
+
+The drafts are made by counting words, not by a language model, so edit them. A draft that you changed is kept when you run it again, unless you add `--replace`. Finding hashtags works for English only. `--to youtube,bluesky` drafts only for those.
+
+For another layout, set `post_text`:
+
+```toml
+hashtags = "#cooking #eggs"
+post_text = """
+{title}
+
+{text}
+
+Recipe: {closing}
+
+{hashtags}
+"""
+```
+
+`{closing}` stands for the script of the shot with that name.
+
+You can also write one text for every site yourself, in `post.txt`. A site's own file goes before it. In all of these the first line is also the title, and anything after a line with only `---` is a note to yourself and is never posted.
+
+## Sending it
 
 ```
 shotpost sites

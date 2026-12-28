@@ -22,7 +22,9 @@ def colors(path):
 
     with Image.open(path) as img:
         assert img.size == (1080, 1920)
-        heading = sum(abs(r - 0) + abs(g - 255) + abs(b - 0) < 90 for r, g, b in img.resize((108, 192)).get_flattened_data())
+        heading = sum(
+            abs(r - 0) + abs(g - 255) + abs(b - 0) < 90 for r, g, b in img.resize((108, 192)).get_flattened_data()
+        )
         return img.getpixel((1070, 1910)), heading
 
 
