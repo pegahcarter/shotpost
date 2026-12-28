@@ -4,6 +4,7 @@ import json
 import subprocess
 
 from .errors import Problem
+from .system import how_to_install
 
 FPS, W, H = 30, 1080, 1920
 VIDEO = {".mov", ".mp4", ".m4v"}
@@ -16,7 +17,8 @@ def run(*cmd, **options):
     try:
         done = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **options)
     except FileNotFoundError:
-        raise Problem(f"{cmd[0]} is not installed. shotpost needs ffmpeg, see https://ffmpeg.org/download.html")
+        program = "ffmpeg" if cmd[0] == "ffprobe" else cmd[0]
+        raise Problem(f"{program} is not installed; {how_to_install(program)}")
     if done.returncode:
         raise Problem(done.stderr[-2000:])
     return done

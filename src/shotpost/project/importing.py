@@ -18,6 +18,10 @@ HDR = "arib-std-b67", "smpte2084"
 SURE = 0.6  # how alike the script and the words in a clip have to be to suggest that shot
 
 
+def usable(name):
+    return pathlib.PurePath(name).suffix.lower() in MEDIA | {".zip"}
+
+
 def gather(sources, scratch):
     """The files in sources that can be used. Zip files are unpacked in scratch."""
     for i, src in enumerate(sources):
@@ -59,6 +63,11 @@ def guess(path, rows, heard):
     return best if score >= SURE else 0
 
 
+def free(path, row, clips):
+    """Whether row can take path without a question. A second take can't: only the person knows which one is best."""
+    return fits(path, row) and (row["kind"] == "broll" or not clips.get(row["name"]))
+
+
 def fits(path, row):
     return not is_photo(path) or row["kind"] in ("photo", "broll")
 
@@ -68,7 +77,12 @@ def ask(path, rows, likely, scratch):
     menu = "\n".join(f"  {i}. {r['name']} ({r['kind']})" for i, r in enumerate(rows, 1))
     hint = f", Enter = {rows[likely - 1]['name']}" if likely else ""
     while True:
-        answer = input(f"  shot number (p = play, s = skip, ? = list{hint}): ").strip().lower() or str(likely or "")
+        try:
+            answer = input(f"  shot number (p = play, s = skip, ? = list{hint}): ").strip().lower() or str(likely or "")
+        except EOFError:
+            raise Problem(
+                f"Nobody is here to say which shot {path} is. Run: shotpost import PROJECT {path} --shot NAME"
+            )
         if answer == "?":
             print(menu)
         elif answer == "p":
@@ -109,8 +123,9 @@ def add(project, path, rows, row, clips):
     write_clips(project, clips)  # after every answer, so stopping halfway keeps the ones given
 
 
-def import_clips(project, sources, shot=None, replace=False):
-    """Add clips to the project. Asks which shot each one is, unless shot names the one for all of them."""
+def import_clips(project, sources, shot=None, replace=False, auto=False):
+    """Add clips to the project. Asks which shot each one is, unless shot names the one for all of them. With auto it
+    asks only about the clips whose folder and words don't say it."""
     rows, options = read_shots(project), settings.load(project)
     raw = project / "raw"
     raw.mkdir(exist_ok=True)
@@ -135,6 +150,8 @@ def import_clips(project, sources, shot=None, replace=False):
             if any(s.get("color_transfer") in HDR for s in meta["streams"]):
                 print("  WARNING this clip is HDR and will look washed out; turn HDR video off on the phone")
             if not shot:
+                row = next((r for r in rows if auto and r["name"] == path.parent.name and free(path, r, clips)), None)
+            if not row:
                 sound = any(s["codec_type"] == "audio" for s in meta["streams"])
                 heard = (
                     " ".join(w for *_, w in words.transcribe(path, "", options.speech_model, options.language))
@@ -143,8 +160,13 @@ def import_clips(project, sources, shot=None, replace=False):
                 )
                 if heard:
                     print(f'  heard: "{heard[:90]}"')
-                row = ask(path, rows, guess(path, rows, heard), scratch)
+                likely = guess(path, rows, heard)
+                if auto and heard and likely and free(path, rows[likely - 1], clips):
+                    row = rows[likely - 1]
+                else:
+                    row = ask(path, rows, likely, scratch)
             if row:
+                print(f"  used for {row['name']}")
                 add(project, path, rows, row, clips)
     lacking = [r["name"] for r in rows if r["kind"] != "photo" and not clips.get(r["name"])]
     print(

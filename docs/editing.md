@@ -58,13 +58,14 @@ cover_at = 12.5               # see Cover
 cover_title = "Freeze your eggs"
 clips_at_once = 3
 hashtags = "#cooking"         # for the text drafts, see Posting
+cloud_folder = "gdrive:Videos/{project}"   # see From a cloud folder
 ```
 
 To use the same settings in several projects, put them in a `shotpost.toml` in the folder that holds the projects. A setting in a project's own file goes before it.
 
 ## Importing
 
-`shotpost import eggs FOLDER` goes through the clips, suggests a shot for each by comparing what is said with the scripts, and copies them into `eggs/raw`. `--shot NAME` gives all the clips to one shot without asking. Each one is noted in `shotpost.toml`, and the rest of that file stays as you wrote it. Imports add up, and clips that are already there are skipped. A broll shot keeps every clip; any other shot keeps the last one. `--replace` starts over. Your originals are never changed.
+`shotpost import eggs FOLDER` goes through the clips, suggests a shot for each by comparing what is said with the scripts, and copies them into `eggs/raw`. `--shot NAME` gives all the clips to one shot without asking. Each one is noted in `shotpost.toml`, and the rest of that file stays as you wrote it. Imports add up, and clips that are already there are skipped. A broll shot keeps every clip; any other shot keeps the last one. `--replace` starts over. With `--auto`, it asks only when it has to: a clip in a folder with the name of a shot goes to that shot, and so does a clip whose words match a script. It still asks about a second take of the same words. Your originals are never changed.
 
 ## Building
 
@@ -85,6 +86,16 @@ To use the same settings in several projects, put them in a `shotpost.toml` in t
 The captions are bold and in about the same place as in Kdenlive. To correct one, change the `script` of its shot.
 
 If you saved changes in Kdenlive, render stops, because it would leave them out. Export the video from Kdenlive instead. It also never replaces an `eggs.mp4` that it didn't make; `--out FILE` writes somewhere else.
+
+## From a cloud folder
+
+`shotpost make eggs` does the whole round: it downloads new footage from Google Drive or another cloud, imports it as with `--auto`, renders, and uploads the finished video. It needs [rclone](https://rclone.org), which is free and works with Drive, Dropbox, OneDrive and many others.
+
+1. Run `rclone config` once and connect your account under a name, such as `gdrive`. For Google Drive, choose the scope `drive`: with `drive.file`, rclone sees only files that it made itself, so not the ones your phone uploaded. [rclone's page on Drive](https://rclone.org/drive/) explains how to make the client ID that it asks for.
+2. In the cloud, give each video a folder with a folder `raw` in it, and put the footage there. Put the clips of a broll shot in a folder with the shot's name, such as `raw/cracking`, and you won't be asked about them.
+3. Set `cloud_folder` to where that folder is, such as `"gdrive:Videos/eggs"`. `{project}` stands for the name of the project's folder, so that one line in a shared `shotpost.toml` works for every video.
+
+The video goes to `finished/eggs.mp4` beside `raw`. The next one takes its place, but a file there that shotpost didn't upload is never replaced. Nothing in `raw` is changed or deleted. Run `make` again after you add footage: it downloads only what is new. A clip that you skipped is not offered again; `shotpost import` can still add it.
 
 ## Cover
 
