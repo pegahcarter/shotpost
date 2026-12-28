@@ -7,10 +7,12 @@ import json
 import re
 
 from .. import settings
+from ..errors import Problem
 from ..files import save
 from ..project.build import TIMELINE
 from ..project.folder import read_shots
 from ..project.render import current
+from .send import without_notes
 
 TEMPLATE = "{title}\n\n{text}\n\n{hashtags}"
 LONGEST_TITLE = 100  # what YouTube shows
@@ -59,7 +61,7 @@ def fitted(template, said, tags, site):
     for kept, tagged in [(n, len(tags)) for n in range(len(rest), -1, -1)] + [(0, n) for n in range(len(tags), -1, -1)]:
         filled = template.replace("{title}", title).replace("{text}", " ".join(rest[:kept]))
         text = re.sub(r"\n{3,}", "\n\n", filled.replace("{hashtags}", " ".join(tags[:tagged]))).strip()
-        problems = site.limits.problems(text, site.limits.shortest, 0)
+        problems = site.limits.problems(without_notes(text), site.limits.shortest, 0)
         if not problems:
             return text, []
     return text, problems
@@ -85,6 +87,8 @@ def write_drafts(project, sites, replace=False):
     template = options.post_text or TEMPLATE
     for shot in shots:
         template = template.replace(f"{{{shot['name']}}}", shot.get("script") or "")
+    if unknown := set(re.findall(r"{(\w+)}", template)) - {"title", "text", "hashtags"}:
+        raise Problem(f"post_text has {{{min(unknown)}}}, which is not the name of a shot, title, text or hashtags")
     found = topics(words, f"{cards} {options.cover_title}") if options.language == "en" else []
     record = project / "cache" / RECORD
     record.parent.mkdir(exist_ok=True)

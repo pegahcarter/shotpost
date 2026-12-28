@@ -2,6 +2,7 @@ import re
 
 import pytest
 
+from shotpost.errors import Problem
 from shotpost.posting import drafts
 from shotpost.posting.sites import SITES
 
@@ -44,6 +45,17 @@ def test_your_own_layout_is_kept(write, capsys):
     assert made["youtube"] == "Hello there.\n\nNot advice.\n"
     write(True, post_text="x" * 400)
     assert "CHECK post.bluesky.txt: bluesky takes 300 characters" in capsys.readouterr().out
+
+
+def test_notes_in_the_layout_are_kept_but_not_counted(write):
+    notes = f"---\n{'Ask Sam first. ' * 30}"
+    made = write(post_text=f"{{title}}\n\n{{text}}\n\n{notes}")["bluesky"]
+    assert "Beat them with a pinch of salt." in made and made.endswith("Ask Sam first.\n")
+
+
+def test_a_name_that_is_no_shot_is_an_error(write):
+    with pytest.raises(Problem, match="{dish}, which is not the name of a shot"):
+        write(post_text="{title} {dish}")
 
 
 def test_a_changed_draft_is_kept_until_you_ask(write, project):
