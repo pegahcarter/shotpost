@@ -4,7 +4,7 @@ from .beats import beat_times, snap
 from .errors import Problem
 from .files import need_files, read_csv
 from .fit import fit
-from .media import FPS, duration, ffmpeg
+from .media import FPS, concat_list, duration, ffmpeg
 from .shotlist import check_edits, check_kinds
 
 
@@ -26,8 +26,7 @@ def share_rest(rows, total):
 def join(clips, music, out):
     """Write the clips one after the other to out, with the song under them if there is one.
     A song shorter than the clips starts over."""
-    listing = out.with_name("list.txt")
-    listing.write_text("".join("file '{}'\n".format(str(p.absolute()).replace("'", r"'\''")) for p in clips))
+    listing = concat_list(clips, out.with_name("list.txt"))
     ffmpeg("-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", out)
     if music:
         mixed = out.with_name("mixed.mp4")

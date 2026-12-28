@@ -74,15 +74,23 @@ To use the same settings in several projects, put them in a `shotpost.toml` in t
 
 ## Building
 
-`shotpost build eggs` writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`. You can move the project folder: the Kdenlive project finds its clips beside itself.
+`shotpost build eggs` prepares the clips, and `shotpost render` runs it when needed. It writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`. You can move the project folder: the Kdenlive project finds its clips beside itself.
 
 **Speech.** A pause is a part under -35 dB in which a voice detector hears no one, so quiet words stay in. Pauses over 0.9 seconds are shortened to about half a second, and all speech gets the same loudness. A clip that is too long for its `seconds` is sped up at most 1.15 times. Words are never cut.
 
 **Wide clips.** A clip wider than 9:16 is cropped around the person's head and hands. The crop holds still for small movements, eases over for bigger ones, and jumps at a cut. With nobody in view it takes the middle and says so. The first use downloads a 9 MB model from Google and checks it. On a Linux computer without a desktop, run `sudo apt install libegl1 libgles2` first.
 
-**Captions.** The first use downloads a speech model. If what was said is close to the script, the captions use the script's words. If not, they use what was heard, and the build prints a `CHECK` line. Read every caption before you export.
+**Captions.** The first use downloads a speech model. If what was said is close to the script, the captions use the script's words. If not, they use what was heard, and the build prints a `CHECK` line. Read every caption before you post.
 
 **Music.** The song in `music` is turned down under speech. `on_beat = 2` ends shots on the first and third beat of each bar, `4` only on the first, and `1` on any. This assumes four beats to a bar. A song shorter than the video starts again from the beginning, and so do its beats.
+
+## Rendering
+
+`shotpost render eggs` makes the finished video, `eggs/eggs.mp4`, without Kdenlive. It builds first if a shot, a clip or a setting changed since the last build. Then it puts the cards and captions on the clips, mixes the sound and joins everything. Clips that look the same as last time are not made again, so a changed caption takes seconds.
+
+The captions are bold and in about the same place as in Kdenlive. To correct one, change the `script` of its shot.
+
+If you saved changes in Kdenlive, render stops, because it would leave them out. Export the video from Kdenlive instead. It also never replaces an `eggs.mp4` that it didn't make; `--out FILE` writes somewhere else.
 
 ## Clips without a project
 

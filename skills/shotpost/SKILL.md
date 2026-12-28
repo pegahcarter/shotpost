@@ -13,10 +13,10 @@ shotpost is a command line tool. Check that it is there with `shotpost --version
 2. `shotpost new PROJECT`, or `--like OTHER` to reuse the shots and settings of an earlier one.
 3. Edit `PROJECT/shotpost.toml`: one `[[shot]]` per shot, in order, with the settings above them. A song goes in `music`, with `on_beat = 2` to cut on its beats. Everything is explained in [docs/editing.md](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md). Use the person's own words as the script.
 4. `shotpost import PROJECT CLIPS --shot NAME`, once for each shot. With `--shot` it asks nothing. A `broll` shot takes several clips, the others take one.
-5. `shotpost build PROJECT`.
-6. Read the output. Deal with every line that starts with `CHECK`, `WARNING` or `NOTE`, or has `TOO LONG` or `short:` in it. Change `shotpost.toml` and build again; clips that didn't change are kept.
+5. `shotpost render PROJECT` builds the clips and writes `PROJECT/PROJECT.mp4`.
+6. Read the output. Deal with every line that starts with `CHECK`, `WARNING` or `NOTE`, or has `TOO LONG` or `short:` in it. Change `shotpost.toml` and render again; clips that didn't change are kept.
 7. Look at stills of the finished clips in `PROJECT/build`, above all where a wide clip was cropped. If hands or food are cut off, set `crop` for that shot.
-8. Tell the person to open `PROJECT/PROJECT.kdenlive`, read every caption, and export.
+8. Read `PROJECT/build/captions.srt` for mistakes, and correct them in the `script` of the shot. Then ask the person to watch the video and read every caption. If they want to change something by hand, they can open `PROJECT/PROJECT.kdenlive` and export from there.
 
 Never change or delete the original clips, and never leave a clip out without saying so.
 
@@ -31,7 +31,7 @@ Posting is public and often can't be undone, so the person decides.
 
 1. Write `PROJECT/post.txt`. The first line is the title. Bluesky takes 300 characters, so give it `post.bluesky.txt` if the text is longer.
 2. Show the person the text, the video and the sites, and ask for a clear yes to exactly those.
-3. `shotpost post PROJECT VIDEO --to SITE,SITE` shows everything once more and waits for the word `post`. Let the person type it. Type it for them only after they said yes to that text, that video and those sites.
+3. `shotpost post PROJECT --to SITE,SITE` shows everything once more and waits for the word `post`. Let the person type it. Type it for them only after they said yes to that text, that video and those sites.
 4. If it says that a video may already be up, ask the person to look at the account. Don't delete the line in `posted.json` yourself.
 
 `shotpost setup SITE` asks for passwords and secrets. The person runs it, in their own terminal. Never ask them to give you those in the chat.

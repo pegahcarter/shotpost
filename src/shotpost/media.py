@@ -31,6 +31,13 @@ def ffprobe(path, *args):
     return json.loads(run("ffprobe", "-v", "error", *args, "-of", "json", path).stdout)
 
 
+def concat_list(files, path):
+    """Write the list of files that ffmpeg's concat reads. Returns path."""
+    names = [str(file.absolute()).replace("'", r"'\''") for file in files]
+    path.write_text("".join(f"file '{name}'\n" for name in names), "utf-8")
+    return path
+
+
 def is_photo(path):
     return path.suffix.lower() in PHOTO
 

@@ -63,17 +63,18 @@ def stamp(t):
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
-def write_srt(path, lines):
-    """Write (start, end, text) lines. Each is shown for CAPTION_MIN seconds or more and none overlap, so lines that
-    start together are shown one after the other."""
+def spread(lines):
+    """The (start, end, text) lines as they are shown: each for CAPTION_MIN seconds or more and none overlapping, so
+    lines that start together are shown one after the other."""
     shown = []
     for start, end, text in sorted(lines, key=lambda line: line[0]):
         start = max(start, shown[-1][0] + CAPTION_MIN) if shown else start
         shown.append((start, max(end, start + CAPTION_MIN), text))
     ends = [min(end, later[0]) for (_, end, _), later in zip(shown, shown[1:])] + [end for _, end, _ in shown[-1:]]
-    path.write_text(
-        "\n".join(
-            f"{n}\n{stamp(start)} --> {stamp(end)}\n{text}\n"
-            for n, ((start, _, text), end) in enumerate(zip(shown, ends), 1)
-        )
-    )
+    return [(start, end, text) for (start, _, text), end in zip(shown, ends)]
+
+
+def write_srt(path, lines):
+    """Write what spread() returns as a caption file."""
+    blocks = [f"{n}\n{stamp(start)} --> {stamp(end)}\n{text}\n" for n, (start, end, text) in enumerate(lines, 1)]
+    path.write_text("\n".join(blocks), "utf-8")

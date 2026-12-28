@@ -7,16 +7,24 @@ from .media import H, W
 
 SIZES = 72, 58, 34  # the heading, the text under it and any small print
 TOP, WIDEST = 170, 900
+CAPTION_SIZE, CAPTION_EDGE, CAPTION_BOTTOM = 72, 6, 667  # about where the captions of the Kdenlive project are
 
 
-def font(size):
+def font(size, language="en"):
+    """A bold font with the letters of the language."""
     from PIL import ImageFont
 
     try:
-        path = subprocess.run(["fc-match", "-f", "%{file}", "sans:bold"], capture_output=True, text=True).stdout
+        match = ["fc-match", "-f", "%{file}", f"sans:bold:lang={language}"]
+        names = [subprocess.run(match, capture_output=True, text=True).stdout]
     except FileNotFoundError:  # no fontconfig, as on most Macs and on Windows
-        path = ""
-    return ImageFont.truetype(path, size) if path else ImageFont.load_default(size)
+        names = []
+    for name in [*names, "Arial Bold.ttf", "arialbd.ttf"]:
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
 
 
 def check_color(color, where):
@@ -37,6 +45,25 @@ def wrap(draw, text, face):
         else:
             lines[-1] = trial
     return lines
+
+
+def caption(path, text, language="en"):
+    """Write a caption as a picture just large enough for it. Returns where its top left corner goes in the video."""
+    from PIL import Image, ImageDraw
+
+    face, edge = font(CAPTION_SIZE, language), CAPTION_EDGE
+    lines = wrap(ImageDraw.Draw(Image.new("RGBA", (1, 1))), text, face)
+    text = "\n".join(lines)
+    left, top, right, bottom = ImageDraw.Draw(Image.new("RGBA", (1, 1))).multiline_textbbox(
+        (0, 0), text, font=face, align="center", stroke_width=edge
+    )
+    size = int(right - left) + 2, int(bottom - top) + 2
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(img).multiline_text(
+        (1 - left, 1 - top), text, font=face, align="center", fill="white", stroke_width=edge, stroke_fill="black"
+    )
+    img.save(path)
+    return (W - size[0]) // 2, H - CAPTION_BOTTOM - size[1]
 
 
 def card(path, text, color, background):

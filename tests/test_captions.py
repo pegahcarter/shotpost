@@ -2,7 +2,7 @@ from shotpost import captions
 
 
 def written(tmp_path, lines):
-    captions.write_srt(tmp_path / "c.srt", lines)
+    captions.write_srt(tmp_path / "c.srt", captions.spread(lines))
     return [block.split("\n")[1:3] for block in (tmp_path / "c.srt").read_text().split("\n\n") if block.strip()]
 
 

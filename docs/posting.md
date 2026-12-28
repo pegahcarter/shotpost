@@ -4,9 +4,11 @@ Write `post.txt` in the project folder, or let `shotpost text` write it. The fir
 
 ```
 shotpost sites
-shotpost post eggs eggs.mp4 --to youtube --at 2027-01-07T17:00:00-08:00
-shotpost post eggs eggs.mp4 --to instagram,facebook,tiktok
+shotpost post eggs --to youtube --at 2027-01-07T17:00:00-08:00
+shotpost post eggs --to instagram,facebook,tiktok
 ```
+
+It posts the video that `shotpost render` made. To post another, such as one exported from Kdenlive, name it after the project: `shotpost post eggs export.mp4 --to youtube`.
 
 `--privacy` and `--at` work on YouTube only, so shotpost refuses them together with a site that would show the video right away.
 

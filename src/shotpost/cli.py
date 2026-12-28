@@ -29,6 +29,12 @@ def build(args):
     build(args.project)
 
 
+def render(args):
+    from .project.render import render
+
+    render(args.project, args.out)
+
+
 def text(args):
     from .project.folder import write_post
 
@@ -65,8 +71,9 @@ def setup(args):
 
 def post(args):
     from .posting.send import send
+    from .project.render import rendered
 
-    send(args.project, args.video, args.to.split(","), args.privacy, args.at)
+    send(args.project, args.video or rendered(args.project), args.to.split(","), args.privacy, args.at)
 
 
 def later(text):
@@ -105,6 +112,10 @@ def parser():
     p = command("build", build, "fit the clips, add captions, cards and music, and write a Kdenlive project")
     p.add_argument("project", type=file_path)
 
+    p = command("render", render, "make the finished video, and build first if anything changed")
+    p.add_argument("project", type=file_path)
+    p.add_argument("--out", type=file_path, metavar="VIDEO", help="PROJECT.mp4 in the project if left out")
+
     p = command("text", text, "write post.txt from the post_text setting and the shots' scripts")
     p.add_argument("project", type=file_path)
     p.add_argument("--replace", action="store_true", help="write it again, without the changes made in it")
@@ -132,7 +143,7 @@ def parser():
 
     p = command("post", post, "post a finished video, after you confirm")
     p.add_argument("project", type=file_path)
-    p.add_argument("video", type=file_path)
+    p.add_argument("video", type=file_path, nargs="?", help="the one that render made if left out")
     p.add_argument("--to", required=True, metavar="SITE,SITE", help="see shotpost sites")
     p.add_argument("--privacy", choices=["public", "unlisted", "private"], default="public", help="YouTube only")
     p.add_argument("--at", type=later, metavar="TIME", help="YouTube only: when the video goes public")
