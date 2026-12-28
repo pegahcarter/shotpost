@@ -32,17 +32,19 @@ Without extras you can fit and crop clips by hand settings, make text cards, and
 
 ## Make a video
 
+Give each video a name of your own, in place of `my-video`. shotpost makes a folder with that name where you are, and keeps everything for the video in it.
+
 ```
-shotpost new eggs                       # writes eggs/shotpost.toml: the shots and settings
-shotpost import eggs ~/Downloads/shoot  # asks which shot each clip is
-shotpost render eggs                    # writes eggs/eggs.mp4
+shotpost new my-video                       # writes my-video/shotpost.toml: the shots and settings
+shotpost import my-video ~/Downloads/shoot  # the folder with your clips; asks which shot each one is
+shotpost render my-video                    # writes my-video/my-video.mp4
 ```
 
 Watch the video and read its captions. When you change a shot, render again: only the clips that changed are made again.
 
-`shotpost make eggs` also downloads the clips from Google Drive or another cloud folder first, and uploads the finished video to it. [Editing](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md#from-a-cloud-folder) has the setup.
+`shotpost make my-video` also downloads the clips from Google Drive or another cloud folder first, and uploads the finished video to it. [Editing](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md#from-a-cloud-folder) has the setup.
 
-To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export the video from there.
+To change something by hand, open `my-video/my-video.kdenlive` in Kdenlive and export the video from there.
 
 `shotpost.toml` is the only file you edit. It has the shots in order, what is said in them, the song and every setting. [Editing](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md) explains them all.
 
@@ -50,9 +52,9 @@ To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export th
 
 ```
 shotpost setup youtube
-shotpost text eggs                      # drafts the text and hashtags for each site
-shotpost cover eggs                     # makes a cover from a frame and a title
-shotpost post eggs --to youtube,instagram,bluesky
+shotpost text my-video   # drafts the text and hashtags for each site
+shotpost cover my-video  # makes a cover from a frame and a title
+shotpost post my-video --to youtube,instagram,bluesky
 ```
 
 Edit the drafts first. `post` checks every sign-in, the length of the text and the size of the video for all sites first, shows you what goes where, and posts only after you type `post`. A video is never sent twice to a site that has it.
