@@ -60,6 +60,6 @@ def test_a_post_whose_answer_was_lost_is_not_made_again(sites, site):
 def test_an_upload_is_not_read_into_memory_at_once(sites, site, monkeypatch):
     from shotpost.posting import send
 
-    monkeypatch.setattr(send, "prepare", shutil.copy)
+    monkeypatch.setattr(send, "prepare", lambda video, out, widest: shutil.copy(video, out))
     monkeypatch.setattr(send.pathlib.Path, "read_bytes", lambda path: pytest.fail(f"read all of {path}"))
     sites.send(site)

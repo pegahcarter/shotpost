@@ -137,13 +137,31 @@ def test_the_copy_for_the_sites_plays(tmp_path, make_clip):
     from shotpost.media import ffprobe
     from shotpost.posting.video import prepare
 
-    prepare(make_clip(tmp_path / "a.mov", 1, sound="sine=300"), tmp_path / "b.mp4")
+    prepare(make_clip(tmp_path / "a.mov", 1, sound="sine=300"), tmp_path / "b.mp4", 1080)
     assert [s["codec_name"] for s in ffprobe(tmp_path / "b.mp4", "-show_entries", "stream=codec_name")["streams"]] == [
         "h264",
         "aac",
     ]
     data = (tmp_path / "b.mp4").read_bytes()
     assert data.index(b"moov") < data.index(b"mdat") and b"elst" not in data
+
+
+@pytest.mark.parametrize(
+    "size, widest, made", [("360x640", 180, (180, 320)), ("640x360", 180, (320, 180)), ("360x640", 720, (360, 640))]
+)
+def test_a_copy_is_made_smaller_for_a_site_but_never_larger(tmp_path, make_clip, size, widest, made):
+    from shotpost.media import shape
+    from shotpost.posting.video import prepare
+
+    prepare(make_clip(tmp_path / "a.mp4", 0.3, size=size), tmp_path / "b.mp4", widest)
+    assert shape(tmp_path / "b.mp4") == made
+
+
+def test_each_site_gets_the_size_it_takes(sites, monkeypatch):
+    monkeypatch.setattr(send, "prepare", lambda video, out, widest: out.write_bytes(b"%d" % widest * 1000))
+    sites.send("youtube", "instagram", "tiktok")
+    assert sites["youtube"].got == sites.video
+    assert sites["instagram"].got == b"1080" * 1000 and sites["tiktok"].got == b"2160" * 1000
 
 
 def test_a_tiktok_part_whose_answer_was_lost_is_not_sent_twice(sites, monkeypatch):

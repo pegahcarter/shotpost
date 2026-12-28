@@ -114,21 +114,21 @@ def send(project, video, names, privacy="public", at=None):
     if not sites:
         return
     with tempfile.TemporaryDirectory() as tmp:
-        copy = pathlib.Path(tmp) / "upload.mp4"
         for site in sites:
             with signed_in(site):
                 account = site.check()
             how = (f"scheduled {at}" if at else privacy) if site.schedules else site.about
             print(f"{site.name}: {account} ({how})")
             accounts.warn_ending(site.name)
-        if any(site.prepared for site in sites):
-            prepare(video, copy)
+        copies = {width: pathlib.Path(tmp) / f"{width}.mp4" for width in {s.widest for s in sites if s.prepared}}
+        for width, copy in copies.items():
+            prepare(video, copy, width)
         posts = [
             (
                 site,
                 Post(
                     project,
-                    copy if site.prepared else video,
+                    copies[site.widest] if site.prepared else video,
                     texts[site.name].split("\n")[0],
                     texts[site.name],
                     privacy,
