@@ -2,7 +2,7 @@
 
 shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and renders the finished video. It also writes a [Kdenlive](https://kdenlive.org) project, for changes by hand. Then it can post the result to seven sites.
 
-Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips are uploaded only when you post them.
+Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips leave it only when you post a video or use a cloud folder.
 
 > **Early version.** Videos are vertical, 1080 x 1920 at 30 frames a second. It is tested on Linux, not yet on macOS or Windows. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
 
@@ -34,6 +34,8 @@ shotpost render eggs                    # writes eggs/eggs.mp4
 ```
 
 Watch the video and read its captions. When you change a shot, render again: only the clips that changed are made again.
+
+`shotpost make eggs` also downloads the clips from Google Drive or another cloud folder first, and uploads the finished video to it. [Editing](docs/editing.md#from-a-cloud-folder) has the setup.
 
 To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export the video from there.
 
@@ -81,7 +83,7 @@ uv run pytest
 uv run ruff check && uv run ruff format --check
 ```
 
-Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `compose.py` makes the finished video, `kdenlive.py` writes the project to edit by hand, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
+Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `compose.py` makes the finished video, `kdenlive.py` writes the project to edit by hand, `system.py` knows how to install what is missing, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
 
 A function that can't go on raises `shotpost.Problem`, with a message that says what to fix.
 

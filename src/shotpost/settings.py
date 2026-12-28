@@ -22,11 +22,19 @@ class Settings:
     cover_at: float = -1.0  # the second of the video whose frame is the cover; below 0 means not chosen yet
     cover_title: str = ""  # as a card; the first card of the video if left out
     clips_at_once: int = 3
+    cloud_folder: str = ""  # for "shotpost make", as rclone writes it; {project} stands for the project's name
     hashtags: str = ""  # come first in the drafts of the text for each site
     post_text: str = ""  # the drafts' layout; {name} stands for the script of the shot with that name
 
 
-NOT_BUILT = "cover_at", "cover_title", "clips_at_once", "hashtags", "post_text"  # don't change what a build makes
+NOT_BUILT = (
+    "cover_at",
+    "cover_title",
+    "clips_at_once",
+    "cloud_folder",
+    "hashtags",
+    "post_text",
+)  # don't change what a build makes
 PATHS = "music", "opening_sound"
 WANTED = {int: "a whole number", float: "a number", str: "text in quotes"}
 

@@ -22,6 +22,7 @@ Never change or delete the original clips, and never leave a clip out without sa
 
 ## Other steps
 
+- Footage in a cloud folder: `shotpost make PROJECT` downloads what is new, imports it, renders and uploads the video, if `cloud_folder` is set and rclone is connected. When it can't tell which shot a clip is, it stops and names the file: look at it, import it with `--shot`, and run `make` again. The person runs `rclone config`, because it asks for a sign-in.
 - A cover: `shotpost cover PROJECT` writes a sheet of frames. Pick one where the face or the food is sharp and leaves room for the title, set `cover_at` and `cover_title`, run it again, and look at the result.
 - Wide clips or photos to vertical: `shotpost vertical CLIPS --out FOLDER`
 - Clips cut to set lengths without a project: `shotpost fit plan.csv --total SECONDS`

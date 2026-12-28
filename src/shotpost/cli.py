@@ -20,7 +20,7 @@ def new(args):
 def import_clips(args):
     from .project.importing import import_clips
 
-    import_clips(args.project, args.clips, args.shot, args.replace)
+    import_clips(args.project, args.clips, args.shot, args.replace, args.auto)
 
 
 def build(args):
@@ -33,6 +33,12 @@ def render(args):
     from .project.render import render
 
     render(args.project, args.out)
+
+
+def make(args):
+    from .project.cloud import make
+
+    make(args.project)
 
 
 def cover(args):
@@ -115,6 +121,7 @@ def parser():
     p.add_argument("project", type=file_path)
     p.add_argument("clips", nargs="+", type=file_path)
     p.add_argument("--shot", help="the shot these clips are for; without it, you are asked about each clip")
+    p.add_argument("--auto", action="store_true", help="ask only about clips whose words or folder don't say the shot")
     p.add_argument("--replace", action="store_true", help="forget the clips imported before")
 
     p = command("build", build, "fit the clips, add captions, cards and music, and write a Kdenlive project")
@@ -123,6 +130,9 @@ def parser():
     p = command("render", render, "make the finished video, and build first if anything changed")
     p.add_argument("project", type=file_path)
     p.add_argument("--out", type=file_path, metavar="VIDEO", help="PROJECT.mp4 in the project if left out")
+
+    p = command("make", make, "import new footage from the cloud folder, make the video, and upload it")
+    p.add_argument("project", type=file_path)
 
     p = command("cover", cover, "make a cover picture from a frame of the video and a title")
     p.add_argument("project", type=file_path)

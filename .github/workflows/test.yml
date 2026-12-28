@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg rclone
       - run: uv sync --locked --all-extras --python ${{ matrix.python }}
       - run: uv run --no-sync ruff check
       - run: uv run --no-sync ruff format --check
