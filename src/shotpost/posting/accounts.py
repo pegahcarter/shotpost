@@ -79,8 +79,11 @@ def browser_code(url, params, port=0, host="127.0.0.1", path=""):
         def log_message(self, *_):
             pass
 
+    class Server(http.server.HTTPServer):
+        allow_reuse_address = os.name != "nt"  # on Windows it would share the port with a program that has it already
+
     try:
-        server = http.server.HTTPServer(("127.0.0.1", port), Handler)
+        server = Server(("127.0.0.1", port), Handler)
     except OSError as e:
         raise Problem(f"port {port} on this computer is in use ({e}). Close the program that uses it and try again")
     with server:

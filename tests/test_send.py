@@ -19,7 +19,7 @@ from shotpost.posting import accounts, send
     ],
 )
 def test_text_a_site_would_refuse_stops_before_anything_is_posted(sites, text, site, said):
-    (sites.path / "post.txt").write_text(text)
+    (sites.path / "post.txt").write_text(text, "utf-8")
     with pytest.raises(Problem, match=f"{site} {said}"):
         sites.send("mastodon" if len(text) < 500 else "youtube", site)
     assert not sites["mastodon"].got and not sites["youtube"].got
@@ -36,7 +36,7 @@ def test_a_video_too_long_or_too_big_stops_before_anything_is_posted(sites, monk
 
 
 def test_a_site_can_have_its_own_text(sites):
-    (sites.path / "post.bluesky.txt").write_text("Short #eggs é https://a.example/b.")
+    (sites.path / "post.bluesky.txt").write_text("Short #eggs é https://a.example/b.", "utf-8-sig")
     sites.send("youtube", "bluesky")
     assert sites["youtube"].published == ["Title"]
     assert sites["bluesky"].published == ["Short #eggs é https://a.example/b."]
