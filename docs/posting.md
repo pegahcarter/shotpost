@@ -21,7 +21,7 @@ Recipe: {closing}
 """
 ```
 
-`{closing}` stands for the script of the shot with that name.
+`{closing}` stands for the script of the shot with that name. Text after a line with only `---` is a note to yourself, as below.
 
 You can also write one text for every site yourself, in `post.txt`. A site's own file goes before it. In all of these the first line is also the title, and anything after a line with only `---` is a note to yourself and is never posted.
 
