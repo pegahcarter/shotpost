@@ -11,13 +11,13 @@ Everything runs on your own computer, on the processor. There is no graphics car
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which also brings the right Python. Then:
 
 ```
-uv tool install --python 3.13 "shotpost[all] @ git+https://github.com/pegahcarter/shotpost"
+uv tool install --python 3.13 "shotpost[all]"
 shotpost setup
 ```
 
 `shotpost setup` checks that [ffmpeg](https://ffmpeg.org) is there and gives you the command that installs it if not. It downloads the speech and person models, about half a gigabyte, and gives Claude Code its skill. Run it again after an update.
 
-It works on Linux, on Macs with Apple silicon, and on Windows. shotpost is not on PyPI yet.
+It works on Linux, on Macs with Apple silicon, and on Windows.
 
 `all` is large, because it brings the speech and person finders. You can take only what you use, such as `shotpost[speech,photos]`:
 
@@ -40,11 +40,11 @@ shotpost render eggs                    # writes eggs/eggs.mp4
 
 Watch the video and read its captions. When you change a shot, render again: only the clips that changed are made again.
 
-`shotpost make eggs` also downloads the clips from Google Drive or another cloud folder first, and uploads the finished video to it. [Editing](docs/editing.md#from-a-cloud-folder) has the setup.
+`shotpost make eggs` also downloads the clips from Google Drive or another cloud folder first, and uploads the finished video to it. [Editing](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md#from-a-cloud-folder) has the setup.
 
 To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export the video from there.
 
-`shotpost.toml` is the only file you edit. It has the shots in order, what is said in them, the song and every setting. [Editing](docs/editing.md) explains them all.
+`shotpost.toml` is the only file you edit. It has the shots in order, what is said in them, the song and every setting. [Editing](https://github.com/pegahcarter/shotpost/blob/main/docs/editing.md) explains them all.
 
 ## Post it
 
@@ -67,7 +67,7 @@ Edit the drafts first. `post` checks every sign-in, the length of the text and t
 | Bluesky | A public post |
 | Mastodon | A public post, on any server |
 
-[Posting](docs/posting.md) has the setup of each site, and why X, Threads and Pinterest are not in the list.
+[Posting](https://github.com/pegahcarter/shotpost/blob/main/docs/posting.md) has the setup of each site, and why X, Threads and Pinterest are not in the list.
 
 ## Single steps
 
@@ -78,7 +78,7 @@ shotpost fit plan.csv --total 30        # clips cut to set lengths and joined
 
 ## With an agent
 
-`shotpost setup` puts a [skill](src/shotpost/skill/SKILL.md) in `~/.claude/skills/shotpost`, which teaches Claude Code to edit with shotpost. For another agent that reads skills, copy that folder to where it looks for them.
+`shotpost setup` puts a [skill](https://github.com/pegahcarter/shotpost/blob/main/src/shotpost/skill/SKILL.md) in `~/.claude/skills/shotpost`, which teaches Claude Code to edit with shotpost. For another agent that reads skills, copy that folder to where it looks for them.
 
 ## Work on it
 
@@ -90,8 +90,10 @@ uv run ruff check && uv run ruff format --check
 
 Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `compose.py` makes the finished video, `kdenlive.py` writes the project to edit by hand, `system.py` knows how to install what is missing, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
 
+To release, set `version` in `pyproject.toml`, run `uv lock`, merge that, and publish a GitHub release with the tag `v` and the version. `release.yml` then puts it on PyPI.
+
 A function that can't go on raises `shotpost.Problem`, with a message that says what to fix.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/pegahcarter/shotpost/blob/main/LICENSE)

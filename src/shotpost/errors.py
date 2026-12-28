@@ -9,7 +9,7 @@ class Problem(Exception):
 
 def missing(what, extra):
     """The Problem for a feature whose optional packages aren't installed."""
-    return Problem(f'{what} needs more packages. Install shotpost again, with the extra "{extra}" or "all"')
+    return Problem(f'{what} needs the extra "{extra}". Run: uv tool install --python 3.13 "shotpost[all]"')
 
 
 def one_line(main):
