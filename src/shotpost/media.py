@@ -15,7 +15,7 @@ PHOTO_SECONDS = 3  # how long a photo is shown when nothing else is set
 
 def run(*cmd, **options):
     try:
-        done = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **options)
+        done = subprocess.run([str(c) for c in cmd], capture_output=True, encoding="utf-8", errors="replace", **options)
     except FileNotFoundError:
         program = "ffmpeg" if cmd[0] == "ffprobe" else cmd[0]
         raise Problem(f"{program} is not installed; {how_to_install(program)}")

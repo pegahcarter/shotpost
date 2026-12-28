@@ -4,17 +4,22 @@ shotpost turns the clips on your phone into a finished short video. It makes eac
 
 Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips leave it only when you post a video or use a cloud folder.
 
-> **Early version.** Videos are vertical, 1080 x 1920 at 30 frames a second. It is tested on Linux, not yet on macOS or Windows. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
+> **Early version.** Videos are vertical, 1080 x 1920 at 30 frames a second. It is tested on Linux, macOS and Windows with made-up clips, and with real footage only on Linux. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
 
 ## Install
 
-You need Python 3.11 to 3.13 and [ffmpeg](https://ffmpeg.org/download.html). The package is not on PyPI yet, so install it from a copy of this repository:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which also brings the right Python. Then:
 
 ```
-uv tool install --python 3.13 "./shotpost[all]"
+uv tool install --python 3.13 "shotpost[all] @ git+https://github.com/pegahcarter/shotpost"
+shotpost setup
 ```
 
-`all` is large, because it brings the speech and person finders. You can take only what you use:
+`shotpost setup` checks that [ffmpeg](https://ffmpeg.org) is there and gives you the command that installs it if not. It downloads the speech and person models, about half a gigabyte, and gives Claude Code its skill. Run it again after an update.
+
+It works on Linux, on Macs with Apple silicon, and on Windows. shotpost is not on PyPI yet.
+
+`all` is large, because it brings the speech and person finders. You can take only what you use, such as `shotpost[speech,photos]`:
 
 | Extra | What it adds |
 | --- | --- |
@@ -73,7 +78,7 @@ shotpost fit plan.csv --total 30        # clips cut to set lengths and joined
 
 ## With an agent
 
-[skills/shotpost](skills/shotpost/SKILL.md) teaches Claude Code and other agents that read skills to edit with shotpost. Copy the folder to `~/.claude/skills/`.
+`shotpost setup` puts a [skill](src/shotpost/skill/SKILL.md) in `~/.claude/skills/shotpost`, which teaches Claude Code to edit with shotpost. For another agent that reads skills, copy that folder to where it looks for them.
 
 ## Work on it
 

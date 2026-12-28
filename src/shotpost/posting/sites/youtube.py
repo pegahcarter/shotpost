@@ -86,7 +86,7 @@ class YouTube(Site):
         path = pathlib.Path(
             input('Path of the "Desktop app" OAuth client file from Google Cloud: ').strip()
         ).expanduser()
-        client = json.loads(path.read_text()).get("installed") if path.is_file() else None
+        client = json.loads(path.read_text("utf-8")).get("installed") if path.is_file() else None
         if not client:
             raise Problem(f'{path} is not a "Desktop app" OAuth client file')
         client = {name: client[name] for name in ("client_id", "client_secret")}

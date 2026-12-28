@@ -23,7 +23,7 @@ class Record:
 
     def __init__(self, project):
         self.file = project / "posted.json"
-        self.sites = json.loads(self.file.read_text()) if self.file.exists() else {}
+        self.sites = json.loads(self.file.read_text("utf-8")) if self.file.exists() else {}
 
     def note(self, name, text):
         """text is what is known about the post, or None if there is none."""

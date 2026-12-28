@@ -48,7 +48,7 @@ def test_a_missing_package_says_what_to_install(monkeypatch, tmp_path):
         (lambda: beats.beat_times(file), "beats"),
         (lambda: crop.open_photo(file), "photos"),
     ):
-        with pytest.raises(Problem, match=rf"shotpost\[{extra}\]"):
+        with pytest.raises(Problem, match=f'the extra "{extra}"'):
             work()
 
 
