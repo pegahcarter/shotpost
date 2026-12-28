@@ -7,7 +7,7 @@ import subprocess
 from .errors import Problem
 from .system import how_to_install
 
-RESOLUTIONS = {"720p": 720, "1080p": 1080, "1440p": 1440, "4k": 2160}  # the width of a vertical video
+RESOLUTIONS = {"720p": 720, "1080p": 1080, "1440p": 1440, "4k": 2160}  # the pixels of the short side
 RATES = 24, 25, 30, 50, 60  # frames a second; each divides 48000, so a frame is a whole number of sound samples
 VIDEO = {".mov", ".mp4", ".m4v"}
 PHOTO = {".heic", ".heif", ".jpg", ".jpeg", ".png"}
@@ -17,19 +17,24 @@ PHOTO_SECONDS = 3  # how long a photo is shown when nothing else is set
 
 @dataclasses.dataclass(frozen=True)
 class Format:
-    """The size and frame rate of a video. The shape is always 9:16."""
+    """The size and frame rate of a video, which is 9:16, or 16:9 if it is horizontal."""
 
-    width: int
+    short: int
     fps: int
+    horizontal: bool = False
+
+    @property
+    def width(self):
+        return self.short * 16 // 9 if self.horizontal else self.short
 
     @property
     def height(self):
-        return self.width * 16 // 9
+        return self.short if self.horizontal else self.short * 16 // 9
 
     @property
     def scale(self):
-        """How much larger than in a video 1080 wide everything is that is drawn on the picture."""
-        return self.width / 1080
+        """How much larger than in a 1080p video everything is that is drawn on the picture."""
+        return self.short / 1080
 
 
 def run(*cmd, **options):
@@ -89,7 +94,13 @@ def shape(path):
     return (v["height"], v["width"]) if turned else (v["width"], v["height"])
 
 
-def too_wide(path):
+def too_wide(path, fmt):
     """Whether path has to be cropped at the sides. A few pixels over 9:16, as some phones record, don't count."""
     w, h = shape(path)
-    return w * 16 > h * 9 * 1.02
+    return w * fmt.height > h * fmt.width * 1.02
+
+
+def too_tall(size, fmt):
+    """Whether filling the format would cut off so much of a (width, height) that it is better shown whole."""
+    w, h = size
+    return h * fmt.width > w * fmt.height * 1.34

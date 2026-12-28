@@ -167,10 +167,10 @@ def steady(low, best, high, slack):
     return [float(x) for x in np.convolve(np.pad(held, 3, mode="edge"), window[1:-1] / window.sum(), "valid")]
 
 
-def follow(path):
+def follow(path, fmt):
     """[(second, crop center as a share of the width)] at SAMPLE_FPS, or [] with nobody in view."""
     w, h = shape(path)
-    half = h * 9 / 16 / w / 2
+    half = h * fmt.width / fmt.height / w / 2
     times, found, count = sightings(path, half)
     if not found:
         return []

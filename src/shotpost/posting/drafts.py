@@ -61,7 +61,7 @@ def fitted(template, said, tags, site):
     for kept, tagged in [(n, len(tags)) for n in range(len(rest), -1, -1)] + [(0, n) for n in range(len(tags), -1, -1)]:
         filled = template.replace("{title}", title).replace("{text}", " ".join(rest[:kept]))
         text = re.sub(r"\n{3,}", "\n\n", filled.replace("{hashtags}", " ".join(tags[:tagged]))).strip()
-        problems = site.limits.problems(without_notes(text), site.limits.shortest, 0)
+        problems = site.limits.problems(without_notes(text), site.limits.shortest, 0, (9, 16))
         if not problems:
             return text, []
     return text, problems

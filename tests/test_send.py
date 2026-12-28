@@ -35,6 +35,15 @@ def test_a_video_too_long_or_too_big_stops_before_anything_is_posted(sites, monk
     assert not sites["youtube"].got
 
 
+def test_a_horizontal_video_goes_to_every_site_but_facebook(sites, monkeypatch):
+    monkeypatch.setattr(send, "shape", lambda _: (1920, 1080))
+    with pytest.raises(Problem, match="nothing was posted: facebook takes only vertical video"):
+        sites.send("youtube", "facebook")
+    assert not sites["youtube"].got
+    sites.send(*(name for name in send.SITES if name != "facebook"))
+    assert sites["youtube"].published == ["Title"]
+
+
 def test_a_site_can_have_its_own_text(sites):
     (sites.path / "post.bluesky.txt").write_text("Short #eggs é https://a.example/b.", "utf-8-sig")
     sites.send("youtube", "bluesky")

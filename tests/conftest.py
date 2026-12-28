@@ -82,6 +82,7 @@ def sites(tmp_path, monkeypatch):
     monkeypatch.setattr(files, "CONFIG", tmp_path / "config")
     monkeypatch.setattr(send, "prepare", lambda video, out, widest: out.write_bytes(video.read_bytes()))
     monkeypatch.setattr(send, "duration", lambda _: 60)
+    monkeypatch.setattr(send, "shape", lambda _: (1080, 1920))
     monkeypatch.setattr("shotpost.posting.sites.bluesky.shape", lambda _: (1080, 1920))
     monkeypatch.setattr("builtins.input", lambda _: "post")
     monkeypatch.setattr(web.time, "sleep", lambda _: None)

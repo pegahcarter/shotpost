@@ -47,7 +47,8 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 ## Settings
 
 ```toml
-resolution = "1080p"          # "720p", "1080p", "1440p" or "4k", see Size and frame rate
+orientation = "vertical"      # or "horizontal", see Shape, size and frame rate
+resolution = "1080p"          # "720p", "1080p", "1440p" or "4k"
 fps = 30                      # 24, 25, 30, 50 or 60
 music = "song.mp3"            # found from the folder that this file is in
 on_beat = 2                   # end shots on the main beats of the song
@@ -65,9 +66,11 @@ cloud_folder = "gdrive:Videos/{project}"   # see From a cloud folder
 
 To use the same settings in several projects, put them in a `shotpost.toml` in the folder that holds the projects. A setting in a project's own file goes before it.
 
-### Size and frame rate
+### Shape, size and frame rate
 
-`resolution` is the width of the vertical video: 720, 1080, 1440 or, for `"4k"`, 2160 pixels. A video never has more detail than its clips. A clip filmed sideways in 1080p leaves a strip about 608 pixels wide, so film upright, and in 4K if you want a 4K video or room to crop. In the same way, `fps = 60` is smoother only if the clips were filmed at 60.
+`orientation = "horizontal"` makes a 16:9 video, for example for YouTube, where a vertical one of up to 3 minutes becomes a Short. A tall clip or photo in it is shown whole, over a blurred copy of itself that fills the sides. The captions sit near the bottom, and in a vertical video higher up, because the apps cover the bottom of those.
+
+`resolution` is the short side of the video: 720, 1080, 1440 or, for `"4k"`, 2160 pixels. A video never has more detail than its clips. For a vertical video, a clip filmed sideways in 1080p leaves a strip about 608 pixels wide, so film the way the video will be shown, and in 4K if you want a 4K video or room to crop. In the same way, `fps = 60` is smoother only if the clips were filmed at 60.
 
 4K at 60 takes several times as long to render as 1080p at 30, and its files are much larger. If the computer runs out of memory, lower `clips_at_once`. [Posting](posting.md#what-each-site-takes) says which size each site gets.
 
@@ -81,7 +84,7 @@ To use the same settings in several projects, put them in a `shotpost.toml` in t
 
 **Speech.** A pause is a part under -35 dB in which a voice detector hears no one, so quiet words stay in. Pauses over 0.9 seconds are shortened to about half a second, and all speech gets the same loudness. A clip that is too long for its `seconds` is sped up at most 1.15 times. Words are never cut.
 
-**Wide clips.** A clip wider than 9:16 is cropped around the person's head and hands. The crop holds still for small movements, eases over for bigger ones, and jumps at a cut. With nobody in view it takes the middle and says so. The first use downloads a 9 MB model from Google and checks it. On a Linux computer without a desktop, run `sudo apt install libegl1 libgles2` first.
+**Wide clips.** A clip wider than the video is cropped around the person's head and hands. The crop holds still for small movements, eases over for bigger ones, and jumps at a cut. With nobody in view it takes the middle and says so. The first use downloads a 9 MB model from Google and checks it. On a Linux computer without a desktop, run `sudo apt install libegl1 libgles2` first.
 
 **Captions.** The first use downloads a speech model. If what was said is close to the script, the captions use the script's words. If not, they use what was heard, and the build prints a `CHECK` line. Read every caption before you post.
 
@@ -107,12 +110,12 @@ The video goes to `finished/my-video.mp4` beside `raw`. The next one takes its p
 
 ## Cover
 
-`shotpost cover my-video` first writes `cover_choices.jpg`, a sheet of 12 frames with their times in seconds. Put the time you like in `cover_at` and run it again. It then writes `cover.jpg` from that frame, without the captions, and with `cover_title` over it. Without a `cover_title` it uses the first card of the video. The title sits in the part that Instagram shows on a profile. A cover is 1080 x 1920 for every size of video.
+`shotpost cover my-video` first writes `cover_choices.jpg`, a sheet of 12 frames with their times in seconds. Put the time you like in `cover_at` and run it again. It then writes `cover.jpg` from that frame, without the captions, and with `cover_title` over it. Without a `cover_title` it uses the first card of the video. The title sits in the part that Instagram shows on a profile. A cover is 1080 x 1920, or 1920 x 1080 for a horizontal video, whatever its `resolution`.
 
 `cover_at` can be any time in the video, also one between those on the sheet. Posting doesn't send the cover, so add it in the app of each site.
 
 ## Clips without a project
 
-`shotpost fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`. `--resolution` and `--fps` set their size and frame rate.
+`shotpost fit plan.csv` takes a file with the columns `file`, `seconds` and `kind`, and optionally `crop`, `uncut`, `remove`, `max_speed` and `from`. `fill` in the `seconds` column shares out what the other rows leave of `--total`. It writes the clips and a joined `preview.mp4`. `--resolution` and `--fps` set their size and frame rate, and `--horizontal` makes them 16:9.
 
 `shotpost vertical CLIPS` only makes wide clips and photos vertical, 1080 wide or as `--resolution` says. The rest of each clip stays the same.

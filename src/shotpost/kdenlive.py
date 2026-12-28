@@ -5,6 +5,8 @@ import pathlib
 import uuid
 from xml.sax.saxutils import escape
 
+from .cards import CAPTION_BOTTOM
+
 STILL_SECONDS = 1800  # how long a picture may be stretched to
 
 
@@ -101,7 +103,7 @@ def groups(tracks):
     )
 
 
-def sequence(name, tracks, total, captions):
+def sequence(name, tracks, total, captions, fmt):
     """The timeline: every track, how they are mixed, and the captions."""
     inside = props(kdenlive_uuid=name, kdenlive_clipname="Sequence 1")
     inside += "".join(
@@ -118,10 +120,12 @@ def sequence(name, tracks, total, captions):
             f'<transition id="transition{i}">{props(a_track=0, b_track=i)}{mix}'
             f"{props(always_active=1, internal_added=237)}</transition>"
         )
+    unit = 288 * fmt.scale / fmt.height  # subtitle sizes count in 288ths of the picture's height
+    style = f"Fontsize={87 * unit:.0f},MarginV={CAPTION_BOTTOM[fmt.horizontal] * unit:.0f},Outline={10 * unit:.1f}"
     inside += (
         f'<filter id="subtitles">{props(mlt_service="avfilter.subtitles", internal_added=237)}'
         f"{prop('av.filename', captions.as_posix())}"
-        f"{prop('av.force_style', 'Fontsize=13,MarginV=100,Outline=1.5')}</filter>"
+        f"{prop('av.force_style', style)}</filter>"
     )
     return f'<tractor id="{name}" in="0" out="{total - 1}">{inside}</tractor>'
 
@@ -148,11 +152,11 @@ def write_project(path, tracks, captions, fmt):
     black = props(length=total, resource="black", mlt_service="color", kdenlive_playlistid="black_track")
     path.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<mlt LC_NUMERIC="C" producer="main_bin" version="7.22.0">'
-        f'<profile description="Vertical {fmt.width}p {fmt.fps} fps" width="{fmt.width}" height="{fmt.height}" progressive="1" sample_aspect_num="1" '
-        f'sample_aspect_den="1" display_aspect_num="9" display_aspect_den="16" frame_rate_num="{fmt.fps}" frame_rate_den="1" '
+        f'<profile description="{fmt.width} x {fmt.height} {fmt.fps} fps" width="{fmt.width}" height="{fmt.height}" progressive="1" sample_aspect_num="1" '
+        f'sample_aspect_den="1" display_aspect_num="{16 if fmt.horizontal else 9}" display_aspect_den="{9 if fmt.horizontal else 16}" frame_rate_num="{fmt.fps}" frame_rate_den="1" '
         'colorspace="709"/>'
         f'<producer id="black_track" in="0" out="{total - 1}">{black}{prop("set.test_audio", 0)}</producer>'
-        f'{"".join(files.chains)}{body}{sequence(name, tracks, total, captions)}<playlist id="main_bin">{main}</playlist>'
+        f'{"".join(files.chains)}{body}{sequence(name, tracks, total, captions, fmt)}<playlist id="main_bin">{main}</playlist>'
         f'<tractor id="project" in="0" out="{total - 1}">{props(kdenlive_projectTractor=1)}'
         f'<track producer="{name}" in="0" out="{total - 1}"/></tractor></mlt>\n',
         encoding="utf-8",

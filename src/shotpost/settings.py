@@ -8,11 +8,13 @@ from .errors import Problem
 from .media import RATES, RESOLUTIONS, Format
 
 FILE = "shotpost.toml"
+ORIENTATIONS = "vertical", "horizontal"
 SHOTS = "shot"  # the part of the file that project/folder.py reads
 
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
+    orientation: str = "vertical"  # one of ORIENTATIONS
     resolution: str = "1080p"  # one of media.RESOLUTIONS
     fps: int = 30  # one of media.RATES
     music: str = ""  # a song, as a path from the file's own folder
@@ -31,7 +33,7 @@ class Settings:
 
     @property
     def format(self):
-        return Format(RESOLUTIONS[self.resolution], self.fps)
+        return Format(RESOLUTIONS[self.resolution], self.fps, self.orientation == "horizontal")
 
 
 NOT_BUILT = (
@@ -76,7 +78,7 @@ def load(project):
     for path in (project.absolute().parent / FILE, project / FILE):
         if path.exists():
             settings = dataclasses.replace(settings, **given(path))
-    for name, known in (("resolution", RESOLUTIONS), ("fps", RATES)):
+    for name, known in (("orientation", ORIENTATIONS), ("resolution", RESOLUTIONS), ("fps", RATES)):
         if getattr(settings, name) not in known:
             raise Problem(f"{path}: {name} has to be one of {', '.join(map(str, known))}")
     if settings.clips_at_once < 1:

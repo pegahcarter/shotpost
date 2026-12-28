@@ -21,6 +21,7 @@ def test_a_project_without_a_file_uses_the_defaults_then_its_folders_then_its_ow
         ("clips_at_once = 'two'", "has to be a whole number"),
         ("clips_at_once = 0", "1 or more"),
         ("on_beat = 2", "needs music"),
+        ("orientation = 'wide'", "orientation has to be one of vertical, horizontal"),
         ("resolution = '8k'", "resolution has to be one of 720p, 1080p, 1440p, 4k"),
         ("fps = 29", "fps has to be one of 24, 25, 30, 50, 60"),
         ("language = 'es'", "knows only English"),
