@@ -22,6 +22,7 @@ Never change or delete the original clips, and never leave a clip out without sa
 
 ## Other steps
 
+- A cover: `shotpost cover PROJECT` writes a sheet of frames. Pick one where the face or the food is sharp and leaves room for the title, set `cover_at` and `cover_title`, run it again, and look at the result.
 - Wide clips or photos to vertical: `shotpost vertical CLIPS --out FOLDER`
 - Clips cut to set lengths without a project: `shotpost fit plan.csv --total SECONDS`
 
@@ -29,7 +30,7 @@ Never change or delete the original clips, and never leave a clip out without sa
 
 Posting is public and often can't be undone, so the person decides.
 
-1. Write `PROJECT/post.txt`. The first line is the title. Bluesky takes 300 characters, so give it `post.bluesky.txt` if the text is longer.
+1. `shotpost text PROJECT` writes `PROJECT/post.SITE.txt` for each site, from the words said in the video. These are rough: rewrite each one so that it reads well and suits its site, only with facts from the video and in the person's own voice. Keep the first line as the title, keep the site's length, and pick hashtags people would search for.
 2. Show the person the text, the video and the sites, and ask for a clear yes to exactly those.
 3. `shotpost post PROJECT --to SITE,SITE` shows everything once more and waits for the word `post`. Let the person type it. Type it for them only after they said yes to that text, that video and those sites.
 4. If it says that a video may already be up, ask the person to look at the account. Don't delete the line in `posted.json` yourself.

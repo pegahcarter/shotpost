@@ -66,14 +66,14 @@ def caption(path, text, language="en"):
     return (W - size[0]) // 2, H - CAPTION_BOTTOM - size[1]
 
 
-def card(path, text, color, background):
-    """Write a transparent picture with text in the top third. " | " in text ends the heading and each part after it."""
+def card(path, text, color, background, top=TOP, larger=1):
+    """Write a transparent picture with text from `top` down. " | " in text ends the heading and each part after it."""
     from PIL import Image, ImageDraw
 
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw, middle, y = ImageDraw.Draw(img), W / 2, TOP
+    draw, middle, y = ImageDraw.Draw(img), W / 2, top
     for n, part in enumerate(part.strip() for part in text.split("|")):
-        size = SIZES[min(n, len(SIZES) - 1)]
+        size = round(SIZES[min(n, len(SIZES) - 1)] * larger)
         face, step = font(size), int(size * 1.3)
         lines = wrap(draw, part, face)
         half = max(draw.textlength(line, font=face) for line in lines) / 2 + 30

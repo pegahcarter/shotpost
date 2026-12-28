@@ -54,17 +54,11 @@ language = "en"               # of the speech
 speech_model = "small.en"     # "small" for other languages
 card_color = "#C2410C"
 card_background = "#1F2A44"
+cover_at = 12.5               # see Cover
+cover_title = "Freeze your eggs"
 clips_at_once = 3
-post_text = """
-{opening}
-
-{closing}
-
-#cooking #eggs
-"""
+hashtags = "#cooking"         # for the text drafts, see Posting
 ```
-
-`{opening}` stands for the script of the shot with that name. `shotpost text eggs` fills them in and writes `post.txt`.
 
 To use the same settings in several projects, put them in a `shotpost.toml` in the folder that holds the projects. A setting in a project's own file goes before it.
 
@@ -91,6 +85,12 @@ To use the same settings in several projects, put them in a `shotpost.toml` in t
 The captions are bold and in about the same place as in Kdenlive. To correct one, change the `script` of its shot.
 
 If you saved changes in Kdenlive, render stops, because it would leave them out. Export the video from Kdenlive instead. It also never replaces an `eggs.mp4` that it didn't make; `--out FILE` writes somewhere else.
+
+## Cover
+
+`shotpost cover eggs` first writes `cover_choices.jpg`, a sheet of 12 frames with their times in seconds. Put the time you like in `cover_at` and run it again. It then writes `cover.jpg` from that frame, without the captions, and with `cover_title` over it. Without a `cover_title` it uses the first card of the video. The title sits in the part that Instagram shows on a profile.
+
+`cover_at` can be any time in the video, also one between those on the sheet. Posting doesn't send the cover, so add it in the app of each site.
 
 ## Clips without a project
 

@@ -58,6 +58,7 @@ class Site:
     about = ""  # what happens to a post there, for the confirmation
     limits = Limits()
     prepared = True  # whether it gets the copy that prepare() makes
+    hashtags = 3  # in a draft of its text
     schedules = False  # whether privacy and time can be chosen
     expired = r'"code":\s*190\b|invalid_grant|ExpiredToken|EXPIRED_ACCESS_TOKEN|access_token_invalid'  # in the answer to an ended sign-in
 

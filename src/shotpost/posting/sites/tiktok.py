@@ -23,6 +23,7 @@ def chunks(size):
 class TikTok(Site):
     name = "tiktok"
     about = "as a draft; open the message in your TikTok inbox to add the text and publish it"
+    hashtags = 5
     limits = Limits(seconds=600, bytes=4_000_000_000)
 
     def setup(self):
