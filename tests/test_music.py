@@ -15,11 +15,11 @@ def test_music_without_any_speech(project, make_clip):
 def test_music_still_drops_under_speech(tmp_path, make_clip):
     song = make_clip(tmp_path / "song.mp4", 6, sound="sine=440:d=6,volume=4")
     voice = make_clip(tmp_path / "voice.mp4", 2, sound="sine=300:d=2,volume=4")
-    timeline.music_track(song, [(voice, 60)], 180, tmp_path / "music.wav")
+    timeline.music_track(song, [(voice, 60)], 180, 30, tmp_path / "music.wav")
     assert sound.pauses(tmp_path / "music.wav", 0.5, -40)[0][0] < 2.3
 
 
 def test_music_stays_up_without_speech(tmp_path, make_clip):
     song = make_clip(tmp_path / "song.mp4", 6, sound="sine=440:d=6,volume=4")
-    timeline.music_track(song, [], 180, tmp_path / "music.wav")
+    timeline.music_track(song, [], 180, 30, tmp_path / "music.wav")
     assert not [p for p in sound.pauses(tmp_path / "music.wav", 0.5, -40) if p[0] < 4]

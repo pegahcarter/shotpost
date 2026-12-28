@@ -2,6 +2,7 @@ import pytest
 
 from shotpost import cards
 from shotpost.errors import Problem
+from shotpost.media import Format
 
 
 def dark_pixels(picture):
@@ -13,8 +14,8 @@ def dark_pixels(picture):
 
 
 def test_only_text_under_the_heading_gets_the_background(tmp_path):
-    cards.card(tmp_path / "one.png", "A heading", "#C2410C", "#1F2A44")
-    cards.card(tmp_path / "two.png", "A heading | and more text", "#C2410C", "#1F2A44")
+    cards.card(tmp_path / "one.png", "A heading", "#C2410C", "#1F2A44", Format(1080, 30))
+    cards.card(tmp_path / "two.png", "A heading | and more text", "#C2410C", "#1F2A44", Format(1080, 30))
     assert dark_pixels(tmp_path / "one.png") == 0
     assert dark_pixels(tmp_path / "two.png") > 1000
 

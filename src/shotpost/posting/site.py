@@ -12,7 +12,7 @@ UNSURE = "publishing, result unknown"  # in posted.json until the site has answe
 @dataclasses.dataclass
 class Post:
     project: pathlib.Path
-    video: pathlib.Path  # the file for this site: as rendered, or the prepared copy
+    video: pathlib.Path  # the file for this site: as rendered, or a prepared copy
     title: str
     text: str
     privacy: str = "public"
@@ -57,7 +57,8 @@ class Site:
     name = ""  # as in --to
     about = ""  # what happens to a post there, for the confirmation
     limits = Limits()
-    prepared = True  # whether it gets the copy that prepare() makes
+    prepared = True  # whether it gets a copy that prepare() makes
+    widest = 1080  # pixels of that copy's short side; a larger video is made smaller for this site
     hashtags = 3  # in a draft of its text
     schedules = False  # whether privacy and time can be chosen
     expired = r'"code":\s*190\b|invalid_grant|ExpiredToken|EXPIRED_ACCESS_TOKEN|access_token_invalid'  # in the answer to an ended sign-in

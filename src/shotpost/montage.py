@@ -4,11 +4,11 @@ from .beats import beat_times, snap
 from .errors import Problem
 from .files import need_files, read_csv
 from .fit import fit
-from .media import FPS, concat_list, duration, ffmpeg
+from .media import concat_list, duration, ffmpeg
 from .shotlist import check_edits, check_kinds
 
 
-def share_rest(rows, total):
+def share_rest(rows, total, fps):
     """Give the rows whose seconds are "fill" what the others leave of total."""
     fills = [r for r in rows if r["seconds"] == "fill"]
     if not fills:
@@ -18,9 +18,9 @@ def share_rest(rows, total):
     left = total - sum(float(r["seconds"]) for r in rows if r["seconds"] != "fill")
     if left <= 0:
         raise Problem("fixed rows already use the whole --total")
-    frames = round(left * FPS)
+    frames = round(left * fps)
     for i, r in enumerate(fills):
-        r["seconds"] = (frames // len(fills) + (i < frames % len(fills))) / FPS
+        r["seconds"] = (frames // len(fills) + (i < frames % len(fills))) / fps
 
 
 def join(clips, music, out):
@@ -52,20 +52,20 @@ def join(clips, music, out):
         mixed.replace(out)
 
 
-def montage(plan, folder, total=None, music=None, on_beat=2):
+def montage(plan, folder, fmt, total=None, music=None, on_beat=2):
     """Fit every clip of plan, a CSV file, into folder and join them there as preview.mp4."""
     rows = check_kinds(read_csv(plan), "file", ("talk", "broll", "photo"))
     check_edits(rows, "file")
     need_files([plan.parent / r["file"] for r in rows] + ([music] if music else []))
-    share_rest(rows, total)
+    share_rest(rows, total, fmt.fps)
     if music:
-        snap(rows, plan.parent, beat_times(music), on_beat)
+        snap(rows, plan.parent, beat_times(music), on_beat, fmt.fps)
     folder.mkdir(parents=True, exist_ok=True)
     made = []
     for n, r in enumerate(rows, 1):
         src = plan.parent / r["file"]
         out = folder / f"{n:02d}_{src.stem}.mp4"
-        speed, note = fit(src, float(r["seconds"]), r["kind"], out, r)
+        speed, note = fit(src, float(r["seconds"]), r["kind"], out, r, fmt)
         made.append(out)
         print(f"{out.name}: {duration(out):.2f}s at {speed:.2f}x {note}", flush=True)
     preview = folder / "preview.mp4"

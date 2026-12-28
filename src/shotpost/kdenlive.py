@@ -5,9 +5,7 @@ import pathlib
 import uuid
 from xml.sax.saxutils import escape
 
-from .media import FPS, H, W
-
-STILL_FRAMES = 54000  # how long a picture may be stretched to: 30 minutes
+STILL_SECONDS = 1800  # how long a picture may be stretched to
 
 
 def prop(name, value):
@@ -22,7 +20,8 @@ def props(**values):
 class Bin:
     """The files of a project. Kdenlive wants one main copy of each, and one more for every time it is used."""
 
-    def __init__(self):
+    def __init__(self, fps):
+        self.still = STILL_SECONDS * fps
         self.files, self.chains = {}, []
 
     def use(self, file, frames, audio_only=None):
@@ -59,7 +58,7 @@ class Bin:
         return name, entry
 
     def length(self, entry):
-        return STILL_FRAMES if entry["image"] else entry["frames"]
+        return self.still if entry["image"] else entry["frames"]
 
     def main_copies(self):
         """Add the main copy of every file, and return the entries that put them in the bin."""
@@ -127,11 +126,12 @@ def sequence(name, tracks, total, captions):
     return f'<tractor id="{name}" in="0" out="{total - 1}">{inside}</tractor>'
 
 
-def write_project(path, tracks, captions):
-    """Write a Kdenlive project. tracks: [(name, is_audio, [(file, start_frame, frames)])], bottom first.
+def write_project(path, tracks, captions, fmt):
+    """Write a Kdenlive project in the Format fmt. tracks: [(name, is_audio, [(file, start_frame, frames)])], bottom first.
     The files, captions included, are named from the folder that the project will be in, so that folder can be moved:
     Kdenlive and MLT look for relative names beside the project."""
-    name, files = f"{{{uuid.uuid4()}}}", Bin()
+    # Without a profile property, Kdenlive takes the size and rate from <profile>, also one it has no preset for
+    name, files = f"{{{uuid.uuid4()}}}", Bin(fmt.fps)
     body = "".join(track(index, *t, files) for index, t in enumerate(tracks))
     copies = files.main_copies()
     total = max(start + frames for _, _, clips in tracks for _, start, frames in clips)
@@ -139,7 +139,6 @@ def write_project(path, tracks, captions):
         prop(f"kdenlive:docproperties.{key}", value)
         for key, value in (
             ("version", "1.1"),
-            ("profile", "vertical_hd_30"),
             ("uuid", name),
             ("activetimeline", name),
             ("opensequences", name),
@@ -149,8 +148,8 @@ def write_project(path, tracks, captions):
     black = props(length=total, resource="black", mlt_service="color", kdenlive_playlistid="black_track")
     path.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<mlt LC_NUMERIC="C" producer="main_bin" version="7.22.0">'
-        f'<profile description="Vertical HD {FPS} fps" width="{W}" height="{H}" progressive="1" sample_aspect_num="1" '
-        f'sample_aspect_den="1" display_aspect_num="9" display_aspect_den="16" frame_rate_num="{FPS}" frame_rate_den="1" '
+        f'<profile description="Vertical {fmt.width}p {fmt.fps} fps" width="{fmt.width}" height="{fmt.height}" progressive="1" sample_aspect_num="1" '
+        f'sample_aspect_den="1" display_aspect_num="9" display_aspect_den="16" frame_rate_num="{fmt.fps}" frame_rate_den="1" '
         'colorspace="709"/>'
         f'<producer id="black_track" in="0" out="{total - 1}">{black}{prop("set.test_audio", 0)}</producer>'
         f'{"".join(files.chains)}{body}{sequence(name, tracks, total, captions)}<playlist id="main_bin">{main}</playlist>'

@@ -53,7 +53,7 @@ Sign-ins are kept in `~/.config/shotpost`, in files only you can read. You make 
 | Bluesky | 300 characters | 10 minutes, 300 MB | Until you remove the app password |
 | Mastodon | What the server says | What the server says | Until you remove the app |
 
-YouTube gets the file as you rendered it. The others get a copy as H.264 and AAC, which is made without encoding again if the file is that already.
+YouTube gets the file as you rendered it. Google gives [1080p as the most for a Short](https://support.google.com/youtube/answer/10059070), so try a larger one with a private video first. The others get a copy as H.264 and AAC, at most 1080 pixels wide, or 2160 for TikTok. It keeps the frame rate, and is made without encoding again if the file already fits.
 
 ## Setting up
 

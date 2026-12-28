@@ -7,7 +7,7 @@ import tempfile
 
 from . import person
 from .errors import Problem, missing
-from .media import FPS, PHOTO, PHOTO_SECONDS, VIDEO, H, W, ffmpeg, is_photo, shape, too_wide
+from .media import PHOTO, PHOTO_SECONDS, VIDEO, ffmpeg, is_photo, shape, too_wide
 from .shotlist import place
 
 MOVES_PER_SECOND = 60
@@ -31,14 +31,13 @@ def open_photo(path):
     return img
 
 
-def still(path, seconds, crop, out):
+def still(path, seconds, crop, out, fmt):
     """Write a photo as a silent vertical clip, cropped to fill the frame."""
     from PIL import Image, ImageOps
 
-    share, frames = place(path, crop), round(seconds * FPS)
-    img = ImageOps.fit(
-        open_photo(path), (W, H), Image.Resampling.LANCZOS, centering=(0.5 if share is None else share, 0.5)
-    )
+    share, frames = place(path, crop), round(seconds * fmt.fps)
+    size, middle = (fmt.width, fmt.height), (0.5 if share is None else share, 0.5)
+    img = ImageOps.fit(open_photo(path), size, Image.Resampling.LANCZOS, centering=middle)
     with tempfile.TemporaryDirectory() as tmp:
         frame = pathlib.Path(tmp) / "photo.png"
         img.save(frame)
@@ -46,7 +45,7 @@ def still(path, seconds, crop, out):
             "-loop",
             "1",
             "-framerate",
-            FPS,
+            fmt.fps,
             "-i",
             frame,
             "-f",
@@ -56,7 +55,7 @@ def still(path, seconds, crop, out):
             "-frames:v",
             frames,
             "-t",
-            frames / FPS,
+            frames / fmt.fps,
             "-vf",
             "scale=out_color_matrix=bt709:out_range=tv,setsar=1",
             "-colorspace",
@@ -96,24 +95,24 @@ def moves(spots, left):
     return lines
 
 
-def upright(path, crop, out):
-    """Write a 9:16 copy of a wider clip with its length and sound kept. Returns a note."""
-    w, h = shape(path)
-    wide = max(round(w * H / h / 2) * 2, W)
+def upright(path, crop, out, fmt):
+    """Write a 9:16 copy of a wider clip with its length, frame rate and sound kept. Returns a note."""
+    (w, h), width, height = shape(path), fmt.width, fmt.height
+    wide = max(round(w * height / h / 2) * 2, width)
 
     def left(share):
-        return min(max(round(share * wide - W / 2), 0), wide - W)
+        return min(max(round(share * wide - width / 2), 0), wide - width)
 
     share, note, commands = place(path, crop), "", ""
     if share is not None:
-        first = round((wide - W) * share)
+        first = round((wide - width) * share)
     else:
         spots = person.follow(path)
         if not spots:
             note, spots = "nobody in view, cropped to the middle; set crop to move it", [(0.0, 0.5)]
         first, commands = left(spots[0][1]), moves(spots, left)
     with tempfile.TemporaryDirectory() as tmp:
-        video = f"scale={wide}:{H}:flags=lanczos,"
+        video = f"scale={wide}:{height}:flags=lanczos,"
         if commands:
             (pathlib.Path(tmp) / "moves.txt").write_text(commands, "utf-8")
             video += "sendcmd=f=moves.txt,"
@@ -125,7 +124,7 @@ def upright(path, crop, out):
             "-map",
             "0:a:0?",
             "-vf",
-            f"{video}crop={W}:{H}:{first}:0,setsar=1",
+            f"{video}crop={width}:{height}:{first}:0,setsar=1",
             "-c:v",
             "libx264",
             "-crf",
@@ -144,7 +143,7 @@ def upright(path, crop, out):
     return note
 
 
-def make_vertical(sources, crop, folder):
+def make_vertical(sources, crop, folder, fmt):
     """Write a vertical copy of every wide clip and photo in sources, which are files and folders."""
     clips = [
         p
@@ -169,8 +168,8 @@ def make_vertical(sources, crop, folder):
             raise Problem(f"{path} would be overwritten; choose another --out")
         made.add(out.stem.casefold())
         if is_photo(path):
-            still(path, PHOTO_SECONDS, crop, out)
+            still(path, PHOTO_SECONDS, crop, out, fmt)
             note = f"photo, {PHOTO_SECONDS}s"
         else:
-            note = upright(path, crop, out) or "done"
+            note = upright(path, crop, out, fmt) or "done"
         print(f"{out}: {note}", flush=True)

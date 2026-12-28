@@ -70,7 +70,7 @@ def first_color(path):
 )
 def test_the_clip_starts_where_from_says(two_halves, tmp_path, edits, seconds, speed, color, noted):
     out = tmp_path / "out.mp4"
-    made, note = fit.fit(two_halves, seconds, "broll", out, edits)
+    made, note = fit.fit(two_halves, seconds, "broll", out, edits, media.Format(1080, 30))
     assert made == pytest.approx(speed)
     assert first_color(out) == color
     assert media.duration(out) == pytest.approx(seconds, abs=0.02)
@@ -79,18 +79,18 @@ def test_the_clip_starts_where_from_says(two_halves, tmp_path, edits, seconds, s
 
 def test_a_cut_on_the_beat_fits_the_footage_after_from(two_halves):
     rows = [{"file": "clip.mp4", "seconds": "9", "kind": "broll", "from": "5"}]
-    beats.snap(rows, two_halves.parent, ([float(b) for b in range(1, 20)], 20), 1)
+    beats.snap(rows, two_halves.parent, ([float(b) for b in range(1, 20)], 20), 1, 30)
     assert rows[0]["seconds"] == 5
 
 
 def test_the_beats_start_over_with_the_song(tmp_path):
     rows = [{"file": "photo.jpg", "seconds": "2.3", "kind": "broll"} for _ in range(4)]
-    beats.snap(rows, tmp_path, ([0.5, 1.5, 2.5], 3.2), 2)
+    beats.snap(rows, tmp_path, ([0.5, 1.5, 2.5], 3.2), 2, 30)
     ends = list(itertools.accumulate(r["seconds"] for r in rows))
-    assert ends == pytest.approx([2.5, 3.7, 6.9, 8.9], abs=1 / media.FPS)  # 0.5 and 2.5 of each time through
+    assert ends == pytest.approx([2.5, 3.7, 6.9, 8.9], abs=1 / 30)  # 0.5 and 2.5 of each time through
 
 
 def test_a_photo_among_the_cooking_clips_can_last_as_long_as_planned(tmp_path):
     rows = [{"file": "photo.jpg", "seconds": "2.2", "kind": "broll"}]
-    beats.snap(rows, tmp_path, ([float(b) for b in range(1, 20)], 20), 1)
+    beats.snap(rows, tmp_path, ([float(b) for b in range(1, 20)], 20), 1, 30)
     assert rows[0]["seconds"] == 2

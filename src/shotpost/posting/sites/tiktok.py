@@ -24,6 +24,7 @@ class TikTok(Site):
     name = "tiktok"
     about = "as a draft; open the message in your TikTok inbox to add the text and publish it"
     hashtags = 5
+    widest = 2160  # it takes up to 4096 on either side
     limits = Limits(seconds=600, bytes=4_000_000_000)
 
     def setup(self):

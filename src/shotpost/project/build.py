@@ -14,7 +14,7 @@ from ..cards import card, check_color
 from ..errors import Problem
 from ..files import need_files
 from ..kdenlive import write_project
-from ..media import FPS, duration, ffmpeg
+from ..media import duration, ffmpeg
 from ..shotlist import check_edits, number
 from .folder import read_shots
 from .timeline import music_track, plan, voice_room, voice_track
@@ -58,17 +58,20 @@ def check(project, rows, options):
             print(f"WARNING only one voiceover is used, {recorded[0]}; leaving out {r['name']}")
 
 
-def fit_clips(project, items, folder, kept, at_once):
+def fit_clips(project, items, folder, kept, options):
     """Finish every clip, several at once, and place them one after the other."""
     outs = [folder / f"{n:02d}_{item['name']}.mp4" for n, item in enumerate(items, 1)]
     video, at = [], 0
-    with concurrent.futures.ThreadPoolExecutor(at_once) as pool:
-        jobs = [pool.submit(fitted, kept, project / item["file"], item, out) for item, out in zip(items, outs)]
+    with concurrent.futures.ThreadPoolExecutor(options.clips_at_once) as pool:
+        jobs = [
+            pool.submit(fitted, kept, project / item["file"], item, out, options.format)
+            for item, out in zip(items, outs)
+        ]
         try:
             for job, item, out in zip(jobs, items, outs):
                 speed, note = job.result()
-                frames = round(duration(out) * FPS)
-                print(f"{out.name}: {frames / FPS:.1f}s at {speed:.2f}x {note}", flush=True)
+                frames = round(duration(out) * options.fps)
+                print(f"{out.name}: {frames / options.fps:.1f}s at {speed:.2f}x {note}", flush=True)
                 video.append(Placed(out, at, frames, item))
                 at += frames
         finally:
@@ -76,22 +79,23 @@ def fit_clips(project, items, folder, kept, at_once):
     return video
 
 
-def place_voice(project, rows, folder):
+def place_voice(project, rows, folder, fps):
     """The finished voiceover, not yet placed, or None."""
     row = next((r for r in rows if r["kind"] == "voice" and r["clips"]), None)
     if not row:
         return None
     out, file = folder / "voiceover.wav", f"raw/{row['clips'][0]}"
     seconds = voice_track(project / file, out)
-    return Placed(out, 0, int(seconds * FPS), dict(row, file=file, length=seconds))
+    return Placed(out, 0, int(seconds * fps), dict(row, file=file, length=seconds))
 
 
 def captions(project, spoken, kept, options):
     """Caption lines for everything that is said, in seconds of the video."""
     lines = []
     for clip in spoken:
-        item, start = clip.item, clip.start / FPS
-        how = [item["seconds"], item.get("uncut") or "", item.get("remove") or ""] if item["kind"] == "talk" else []
+        item, start = clip.item, clip.start / options.fps
+        talk = item["kind"] == "talk"
+        how = [options.fps, item["seconds"], item.get("uncut") or "", item.get("remove") or ""] if talk else []
         script = item.get("script") or ""
         words = heard(kept, clip.file, project / item["file"], script, options, *how)
         lines += [(s + start, e + start, text) for s, e, text in caption_lines(words, script, item["name"])]
@@ -108,9 +112,10 @@ def make_cards(video, folder, options):
     for clip, frames in spans.values():
         if clip.item.get("card"):
             out = folder / f"card_{clip.file.stem}.png"
-            card(out, clip.item["card"], clip.item.get("card_color") or options.card_color, options.card_background)
+            color = clip.item.get("card_color") or options.card_color
+            card(out, clip.item["card"], color, options.card_background, options.format)
             seconds = number(clip.item, "card_seconds", 0)
-            made.append((out, clip.start, min(frames, max(round(seconds * FPS), 1)) if seconds else frames))
+            made.append((out, clip.start, min(frames, max(round(seconds * options.fps), 1)) if seconds else frames))
     return made
 
 
@@ -131,19 +136,19 @@ def build(project):
     file, final = next_version(project)
     with replacing(file, final) as folder:
         now, kept = made_from(project, rows, options), Kept(project / "cache")
-        voice = place_voice(project, rows, folder)
+        voice = place_voice(project, rows, folder, options.fps)
         items = plan(project, rows, voice.item["length"] if voice else 0.0)
         if not items:
             raise Problem("no clips to build from")
         if options.on_beat:
-            snap(items, project, beat_times(options.music), options.on_beat)
+            snap(items, project, beat_times(options.music), options.on_beat, options.fps)
         if voice and voice.item["length"] > voice_room(items) and any(i["kind"] == "talk" for i in items):
             print(
                 f"CHECK the voiceover is {voice.item['length']:.1f}s but has only {voice_room(items):.1f}s before the next "
                 "talking clip, so two voices will overlap; give the broll shots more seconds"
             )
 
-        video = fit_clips(project, items, folder, kept, options.clips_at_once)
+        video = fit_clips(project, items, folder, kept, options)
         talks = [clip for clip in video if clip.item["kind"] == "talk"]
         if voice:
             voice.start = next((clip.start for clip in video if clip.item["kind"] == "broll"), 0)
@@ -154,12 +159,12 @@ def build(project):
         tracks = []
         if options.music:
             song = folder / "music.wav"
-            music_track(options.music, [(clip.file, clip.start) for clip in spoken], total, song)
+            music_track(options.music, [(clip.file, clip.start) for clip in spoken], total, options.fps, song)
             tracks.append(("Music", True, [(song, 0, total)]))
         if options.opening_sound:
             sound = folder / "opening.wav"
             ffmpeg("-i", options.opening_sound, "-ar", "48000", "-ac", "2", sound)
-            tracks.append(("Opening sound", True, [(sound, 0, max(int(duration(sound) * FPS), 1))]))
+            tracks.append(("Opening sound", True, [(sound, 0, max(int(duration(sound) * options.fps), 1))]))
         tracks += [
             ("Voiceover", True, on_track([voice] if voice else [])),
             ("Voice", True, on_track(talks)),
@@ -175,10 +180,11 @@ def build(project):
             folder / file.name,
             [(name, audio, [(inside / f.name, *when) for f, *when in clips]) for name, audio, clips in tracks],
             inside / "captions.srt",
+            options.format,
         )
     kept.drop_unused()
     print(
-        f"\nTotal {total / FPS:.1f}s\nNext: shotpost render {project}, or open {file} in Kdenlive to change it by hand."
+        f"\nTotal {total / options.fps:.1f}s\nNext: shotpost render {project}, or open {file} in Kdenlive to change it by hand."
     )
     return file, final
 

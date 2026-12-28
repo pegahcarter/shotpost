@@ -5,10 +5,11 @@ import re
 import subprocess
 
 from .errors import Problem, missing
-from .media import FPS, duration, need_sound, run
+from .media import RATES, duration, need_sound, run
 from .shotlist import removed
 
 SILENCE_DB, MIN_PAUSE, PAD = -35, 0.9, 0.24  # PAD is the quiet kept on each side of a cut
+SHORTEST = 1 / min(RATES)  # seconds of a clip that are worth keeping: a frame at the slowest rate
 HEARD = 0.1  # seconds of speech in a quiet part that stop it from being cut
 TARGET_LUFS = -16
 
@@ -115,7 +116,7 @@ def speech(path, uncut="", remove=""):
         spans.append((at, end))
     spans = spans or [(0.0, end)]
     for r0, r1 in removed(remove):
-        spans = [part for s, e in spans for part in ((s, min(e, r0)), (max(s, r1), e)) if part[1] - part[0] > 1 / FPS]
+        spans = [part for s, e in spans for part in ((s, min(e, r0)), (max(s, r1), e)) if part[1] - part[0] > SHORTEST]
     if not spans:
         raise Problem(f'{path.name}: remove "{remove}" leaves nothing')
     return spans

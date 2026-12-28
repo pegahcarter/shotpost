@@ -5,6 +5,7 @@ import pathlib
 import tomllib
 
 from .errors import Problem
+from .media import RATES, RESOLUTIONS, Format
 
 FILE = "shotpost.toml"
 SHOTS = "shot"  # the part of the file that project/folder.py reads
@@ -12,6 +13,8 @@ SHOTS = "shot"  # the part of the file that project/folder.py reads
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
+    resolution: str = "1080p"  # one of media.RESOLUTIONS
+    fps: int = 30  # one of media.RATES
     music: str = ""  # a song, as a path from the file's own folder
     on_beat: int = 0  # end shots on every Nth beat of the song; 0 is off and 2 the main beats
     opening_sound: str = ""  # a short sound at the start, as a path from the file's own folder
@@ -25,6 +28,10 @@ class Settings:
     cloud_folder: str = ""  # for "shotpost make", as rclone writes it; {project} stands for the project's name
     hashtags: str = ""  # come first in the drafts of the text for each site
     post_text: str = ""  # the drafts' layout; {name} stands for the script of the shot with that name
+
+    @property
+    def format(self):
+        return Format(RESOLUTIONS[self.resolution], self.fps)
 
 
 NOT_BUILT = (
@@ -69,6 +76,9 @@ def load(project):
     for path in (project.absolute().parent / FILE, project / FILE):
         if path.exists():
             settings = dataclasses.replace(settings, **given(path))
+    for name, known in (("resolution", RESOLUTIONS), ("fps", RATES)):
+        if getattr(settings, name) not in known:
+            raise Problem(f"{path}: {name} has to be one of {', '.join(map(str, known))}")
     if settings.clips_at_once < 1:
         raise Problem(f"{path}: clips_at_once has to be 1 or more")
     if settings.on_beat < 0:

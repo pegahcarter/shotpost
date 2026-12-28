@@ -4,7 +4,7 @@ shotpost turns the clips on your phone into a finished short video. It makes eac
 
 Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips leave it only when you post a video or use a cloud folder.
 
-> **Early version.** Videos are vertical, 1080 x 1920 at 30 frames a second. It is tested on Linux, macOS and Windows with made-up clips, and with real footage only on Linux. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
+> **Early version.** Videos are vertical, from 720p to 4K and from 24 to 60 frames a second. It is tested on Linux, macOS and Windows with made-up clips, and with real footage only on Linux. The sites are tested against stand-ins that follow each site's documentation, not yet against real accounts.
 
 ## Install
 

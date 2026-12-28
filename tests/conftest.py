@@ -80,7 +80,7 @@ def sites(tmp_path, monkeypatch):
     monkeypatch.setenv("no_proxy", "127.0.0.1")
     monkeypatch.setattr(web, "WAITS", (0, 0, 0))
     monkeypatch.setattr(files, "CONFIG", tmp_path / "config")
-    monkeypatch.setattr(send, "prepare", lambda video, out: out.write_bytes(video.read_bytes()))
+    monkeypatch.setattr(send, "prepare", lambda video, out, widest: out.write_bytes(video.read_bytes()))
     monkeypatch.setattr(send, "duration", lambda _: 60)
     monkeypatch.setattr("shotpost.posting.sites.bluesky.shape", lambda _: (1080, 1920))
     monkeypatch.setattr("builtins.input", lambda _: "post")
