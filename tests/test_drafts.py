@@ -28,7 +28,7 @@ def test_every_site_gets_a_text_it_takes(write):
     made = write(script=f"{SAID} " * 60)
     assert set(made) == set(SITES)
     for site in ALL:
-        assert not site.limits.problems(made[site.name].strip(), 60, 0)
+        assert not site.limits.problems(made[site.name].strip(), 60, 0, (9, 16))
         assert made[site.name].startswith("Can you freeze eggs?\n")
         assert 1 <= len(re.findall(r"#\w+", made[site.name])) <= site.hashtags
     assert len(made["bluesky"]) <= 300 < len(made["instagram"])
