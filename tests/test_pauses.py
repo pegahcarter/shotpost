@@ -1,10 +1,13 @@
+import pathlib
 import subprocess
 
 import pytest
 
 from shotpost import sound
 
-LINE = "flite=text='If you trip over a crack in the sidewalk':voice=slt"  # speech from 1.2 to 3.3 s once delayed
+# Speech from 1.2 to 3.3 s once delayed: "If you trip over a crack in the sidewalk", from ffmpeg's flite, which not
+# every build of ffmpeg has.
+LINE = pathlib.Path(__file__).with_name("line.flac")
 
 
 def recording(path, volume, bang):
@@ -19,10 +22,8 @@ def recording(path, volume, bang):
             "-y",
             "-v",
             "error",
-            "-f",
-            "lavfi",
             "-i",
-            LINE,
+            str(LINE),
             "-f",
             "lavfi",
             "-i",
