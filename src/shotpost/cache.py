@@ -16,13 +16,13 @@ FITTING = (crop, fit, media, person, shotlist, sound)  # the modules that decide
 
 
 class Kept:
-    """Finished clips and heard words from earlier builds, in the project's cache folder, so a build redoes only what changed.
+    """Finished clips and heard words from earlier runs, kept in folder, so only what changed is made again.
     Several threads can ask for clips at once; two that ask for the same clip get the one that the first makes."""
 
-    def __init__(self, project):
-        self.folder, self.used = project / "cache", set()
+    def __init__(self, folder):
+        self.folder, self.used = folder, set()
         self.lock, self.making = threading.Lock(), collections.defaultdict(threading.Lock)
-        self.folder.mkdir(exist_ok=True)
+        self.folder.mkdir(parents=True, exist_ok=True)
 
     def get(self, make, *inputs, makes_clip=True):
         """(what make(clip) returned, clip, was it there already). inputs are everything the result depends on.
@@ -41,7 +41,7 @@ class Kept:
 
     def drop_unused(self):
         for path in self.folder.iterdir():
-            if path not in self.used:
+            if path.is_file() and path not in self.used:
                 path.unlink()
 
 

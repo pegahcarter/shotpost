@@ -58,7 +58,7 @@ def test_log_lines_stay_hidden_until_the_last_clip_is_done(capfd):
 
 
 def test_a_clip_asked_for_twice_is_made_once(tmp_path):
-    kept, made = cache.Kept(tmp_path), []
+    kept, made = cache.Kept(tmp_path / "cache"), []
 
     def make(clip):
         made.append(clip)

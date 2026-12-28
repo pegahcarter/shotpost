@@ -1,6 +1,6 @@
 # shotpost
 
-shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and hands you a [Kdenlive](https://kdenlive.org) project to look over and export. Then it can post the result to seven sites.
+shotpost turns the clips on your phone into a finished short video. It makes each clip the length its shot needs, crops wide clips around the person, cuts the pauses out of speech, writes captions, puts cuts on the beat of a song, and renders the finished video. It also writes a [Kdenlive](https://kdenlive.org) project, for changes by hand. Then it can post the result to seven sites.
 
 Everything runs on your own computer, on the processor. There is no graphics card to buy, no subscription, and your clips are uploaded only when you post them.
 
@@ -30,10 +30,12 @@ Without extras you can fit and crop clips by hand settings, make text cards, and
 ```
 shotpost new eggs                       # writes eggs/shotpost.toml: the shots and settings
 shotpost import eggs ~/Downloads/shoot  # asks which shot each clip is
-shotpost build eggs
+shotpost render eggs                    # writes eggs/eggs.mp4
 ```
 
-Open `eggs/eggs.kdenlive`, read the captions, and export. When you change a shot, build again: only the clips that changed are made again.
+Watch the video and read its captions. When you change a shot, render again: only the clips that changed are made again.
+
+To change something by hand, open `eggs/eggs.kdenlive` in Kdenlive and export the video from there.
 
 `shotpost.toml` is the only file you edit. It has the shots in order, what is said in them, the song and every setting. [Editing](docs/editing.md) explains them all.
 
@@ -41,7 +43,7 @@ Open `eggs/eggs.kdenlive`, read the captions, and export. When you change a shot
 
 ```
 shotpost setup youtube
-shotpost post eggs eggs.mp4 --to youtube,instagram,bluesky
+shotpost post eggs --to youtube,instagram,bluesky
 ```
 
 It checks every sign-in, the length of the text and the size of the video for all sites first, shows you what goes where, and posts only after you type `post`. A video is never sent twice to a site that has it.
@@ -77,7 +79,7 @@ uv run pytest
 uv run ruff check && uv run ruff format --check
 ```
 
-Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `kdenlive.py` writes the project, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
+Each file does one thing: `fit.py` sets a clip's length, `crop.py` and `person.py` make it vertical, `sound.py` finds pauses, `words.py` and `captions.py` turn speech into captions, `beats.py` finds the beat, `compose.py` makes the finished video, `kdenlive.py` writes the project to edit by hand, `project/` ties them together and `posting/` talks to the sites. A new site is one file in `posting/sites/`, a line in its `__init__.py`, and a stand-in in `tests/fakes.py`; the tests in `tests/test_sites.py` then cover it.
 
 A function that can't go on raises `shotpost.Problem`, with a message that says what to fix.
 

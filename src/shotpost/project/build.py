@@ -2,12 +2,14 @@
 
 import concurrent.futures
 import dataclasses
+import hashlib
+import json
 import pathlib
 
-from .. import settings
+from .. import cache, settings
 from ..beats import beat_times, snap
 from ..cache import Kept, fitted, heard
-from ..captions import caption_lines, write_srt
+from ..captions import caption_lines, spread, write_srt
 from ..cards import card, check_color
 from ..errors import Problem
 from ..files import need_files
@@ -17,6 +19,8 @@ from ..shotlist import check_edits, number
 from .folder import read_shots
 from .timeline import music_track, plan, voice_room, voice_track
 from .versions import next_version, replacing
+
+TIMELINE = "timeline.json"  # in a build folder: what plays when, for project/render.py
 
 
 @dataclasses.dataclass
@@ -110,13 +114,22 @@ def make_cards(video, folder, options):
     return made
 
 
+def made_from(project, rows, options):
+    """What a build depends on, to tell whether it is still up to date."""
+    files = [project / "raw" / file for r in rows for file in r["clips"]]
+    files += [pathlib.Path(f) for f in (options.music, options.opening_sound) if f]
+    marks = [[f.name, f.stat().st_size, f.stat().st_mtime_ns] for f in files if f.exists()]
+    code = [f.read_text("utf-8") for f in sorted(pathlib.Path(cache.__file__).parent.rglob("*.py"))]
+    return hashlib.sha256(json.dumps([rows, dataclasses.asdict(options), marks, code]).encode()).hexdigest()
+
+
 def build(project):
-    """Fit the clips of a project and write its Kdenlive file. Returns that file."""
+    """Fit the clips of a project and write its Kdenlive file. Returns (that file, the folder of its clips)."""
     rows, options = read_shots(project), settings.load(project)
     check(project, rows, options)
     file, final = next_version(project)
     with replacing(file, final) as folder:
-        kept = Kept(project)
+        now, kept = made_from(project, rows, options), Kept(project / "cache")
         voice = place_voice(project, rows, folder)
         items = plan(project, rows, voice.item["length"] if voice else 0.0)
         if not items:
@@ -134,7 +147,7 @@ def build(project):
         if voice:
             voice.start = next((clip.start for clip in video if clip.item["kind"] == "broll"), 0)
         spoken = [*talks, voice] if voice else talks
-        lines = captions(project, spoken, kept, options)
+        lines = spread(captions(project, spoken, kept, options))
         total = max(clip.start + clip.frames for clip in [*video, *spoken])
 
         tracks = []
@@ -153,6 +166,9 @@ def build(project):
             ("Cards", False, make_cards(video, folder, options)),
         ]
         write_srt(folder / "captions.srt", lines)
+        played = {name: [(f.name, *when) for f, *when in clips] for name, _, clips in tracks}
+        timeline = {"made_from": now, "frames": total, "tracks": played, "captions": lines}
+        (folder / TIMELINE).write_text(json.dumps(timeline, indent=1), "utf-8")
         inside = pathlib.Path(final.name)
         write_project(
             folder / file.name,
@@ -160,8 +176,10 @@ def build(project):
             inside / "captions.srt",
         )
     kept.drop_unused()
-    print(f"\nTotal {total / FPS:.1f}s\nOpen {file} in Kdenlive. Read every caption before exporting.")
-    return file
+    print(
+        f"\nTotal {total / FPS:.1f}s\nNext: shotpost render {project}, or open {file} in Kdenlive to change it by hand."
+    )
+    return file, final
 
 
 def on_track(clips):
