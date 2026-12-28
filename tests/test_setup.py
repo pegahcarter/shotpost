@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 
 import pytest
+from fakes import only_mine
 
 from shotpost import files
 from shotpost.errors import Problem
@@ -57,7 +58,7 @@ def test_tiktok_and_linkedin_get_the_address_registered_with_the_app(browser, mo
     assert len(browser[0]["code_challenge"]) == 64  # hexadecimal, as TikTok wants it
     for name in ("tiktok", "linkedin"):
         assert accounts.load(name)["ends"] - time.time() == pytest.approx(86400, abs=60)
-        assert (tmp_path / f"{name}.json").stat().st_mode & 0o077 == 0
+        assert only_mine(tmp_path / f"{name}.json")
 
 
 def test_a_site_that_is_not_set_up_says_what_to_run(monkeypatch, tmp_path):

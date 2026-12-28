@@ -1,6 +1,7 @@
 """Uploads that a later run goes on with."""
 
 import pytest
+from fakes import only_mine
 
 from shotpost import files
 from shotpost.errors import Problem
@@ -59,7 +60,7 @@ def test_the_address_of_an_upload_is_only_in_a_private_file(stopped):
     address = f"{stopped['youtube'].url}/video"
     assert address not in (stopped.path / "posted.json").read_text()
     kept = files.CONFIG / f"{SESSIONS}.json"
-    assert address in kept.read_text() and kept.stat().st_mode & 0o077 == 0
+    assert address in kept.read_text() and only_mine(kept)
 
 
 def test_an_answer_that_was_lost_is_asked_for_again(sites):

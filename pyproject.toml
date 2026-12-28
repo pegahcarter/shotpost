@@ -11,6 +11,8 @@ keywords = ["video", "ffmpeg", "captions", "reels", "shorts", "tiktok", "kdenliv
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Topic :: Multimedia :: Video :: Non-Linear Editor",
 ]

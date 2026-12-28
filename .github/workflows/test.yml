@@ -9,18 +9,29 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python: ["3.11", "3.13"]
+        include:
+          - { os: macos-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg rclone
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg rclone libegl1 libgles2
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg rclone
+      - if: runner.os == 'Windows'
+        run: choco install -y --no-progress ffmpeg rclone
       - run: uv sync --locked --all-extras --python ${{ matrix.python }}
       - run: uv run --no-sync ruff check
       - run: uv run --no-sync ruff format --check
+      - run: uv run --no-sync shotpost setup
       - run: uv run --no-sync pytest
   build:
     runs-on: ubuntu-latest
