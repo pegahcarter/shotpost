@@ -35,6 +35,12 @@ def render(args):
     render(args.project, args.out)
 
 
+def cover(args):
+    from .project.cover import cover
+
+    cover(args.project)
+
+
 def text(args):
     from .project.folder import write_post
 
@@ -115,6 +121,9 @@ def parser():
     p = command("render", render, "make the finished video, and build first if anything changed")
     p.add_argument("project", type=file_path)
     p.add_argument("--out", type=file_path, metavar="VIDEO", help="PROJECT.mp4 in the project if left out")
+
+    p = command("cover", cover, "make a cover picture from a frame of the video and a title")
+    p.add_argument("project", type=file_path)
 
     p = command("text", text, "write post.txt from the post_text setting and the shots' scripts")
     p.add_argument("project", type=file_path)

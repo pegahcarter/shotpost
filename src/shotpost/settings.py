@@ -19,11 +19,15 @@ class Settings:
     speech_model: str = "small.en"  # a faster-whisper model; the ones that end in .en know only English
     card_color: str = "#C2410C"  # behind a card's heading, unless the shot has its own card_color
     card_background: str = "#1F2A44"  # behind the rest of a card
+    cover_at: float = -1.0  # the second of the video whose frame is the cover; below 0 means not chosen yet
+    cover_title: str = ""  # as a card; the first card of the video if left out
     clips_at_once: int = 3
     post_text: str = ""  # {name} stands for the script of the shot with that name
 
 
+NOT_BUILT = "cover_at", "cover_title", "clips_at_once", "post_text"  # don't change what a build makes
 PATHS = "music", "opening_sound"
+WANTED = {int: "a whole number", float: "a number", str: "text in quotes"}
 
 
 def read(path):
@@ -40,8 +44,10 @@ def given(path):
     for name, value in found.items():
         if name not in known:
             raise Problem(f"{path}: {name} is not a setting. The settings are {', '.join(known)}")
+        if known[name] is float and type(value) is int:
+            found[name] = value = float(value)
         if type(value) is not known[name]:
-            raise Problem(f"{path}: {name} has to be {'a whole number' if known[name] is int else 'text in quotes'}")
+            raise Problem(f"{path}: {name} has to be {WANTED[known[name]]}")
         if name in PATHS and value:
             found[name] = str(path.absolute().parent / pathlib.Path(value).expanduser())
     return found

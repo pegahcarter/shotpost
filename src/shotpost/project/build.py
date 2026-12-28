@@ -116,11 +116,12 @@ def make_cards(video, folder, options):
 
 def made_from(project, rows, options):
     """What a build depends on, to tell whether it is still up to date."""
+    used = {name: value for name, value in dataclasses.asdict(options).items() if name not in settings.NOT_BUILT}
     files = [project / "raw" / file for r in rows for file in r["clips"]]
     files += [pathlib.Path(f) for f in (options.music, options.opening_sound) if f]
     marks = [[f.name, f.stat().st_size, f.stat().st_mtime_ns] for f in files if f.exists()]
     code = [f.read_text("utf-8") for f in sorted(pathlib.Path(cache.__file__).parent.rglob("*.py"))]
-    return hashlib.sha256(json.dumps([rows, dataclasses.asdict(options), marks, code]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps([rows, used, marks, code], sort_keys=True).encode()).hexdigest()
 
 
 def build(project):
