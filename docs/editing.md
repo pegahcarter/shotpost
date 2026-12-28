@@ -30,7 +30,7 @@ A build stops at a value that can't work, and prints a `NOTE` for a setting that
 
 ## Building
 
-`shotpost build eggs` writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`.
+`shotpost build eggs` writes `eggs.kdenlive`, its captions and a `build` folder with the finished clips. It works on three clips at a time and keeps finished ones in `cache`, so the next build redoes only what changed. If you saved changes to the project in Kdenlive, it stays as it is, and the next build is `eggs-2.kdenlive`. You can move the project folder: the Kdenlive project finds its clips beside itself.
 
 **Speech.** A pause is a part under -35 dB in which a voice detector hears no one, so quiet words stay in. Pauses over 0.9 seconds are shortened to about half a second, and all speech gets the same loudness. A clip that is too long for its `seconds` is sped up at most 1.15 times. Words are never cut.
 

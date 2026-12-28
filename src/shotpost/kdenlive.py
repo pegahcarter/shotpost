@@ -27,7 +27,7 @@ class Bin:
 
     def use(self, file, frames, audio_only=None):
         """(id of a new copy of file, its entry in the bin). audio_only is None for the main copy."""
-        key = str(file.resolve())
+        key = file.as_posix()
         entry = self.files.setdefault(
             key,
             {
@@ -121,14 +121,16 @@ def sequence(name, tracks, total, captions):
         )
     inside += (
         f'<filter id="subtitles">{props(mlt_service="avfilter.subtitles", internal_added=237)}'
-        f"{prop('av.filename', captions.resolve())}"
+        f"{prop('av.filename', captions.as_posix())}"
         f"{prop('av.force_style', 'Fontsize=13,MarginV=100,Outline=1.5')}</filter>"
     )
     return f'<tractor id="{name}" in="0" out="{total - 1}">{inside}</tractor>'
 
 
 def write_project(path, tracks, captions):
-    """Write a Kdenlive project. tracks: [(name, is_audio, [(file, start_frame, frames)])], bottom first."""
+    """Write a Kdenlive project. tracks: [(name, is_audio, [(file, start_frame, frames)])], bottom first.
+    The files, captions included, are named from the folder that the project will be in, so that folder can be moved:
+    Kdenlive and MLT look for relative names beside the project."""
     name, files = f"{{{uuid.uuid4()}}}", Bin()
     body = "".join(track(index, *t, files) for index, t in enumerate(tracks))
     copies = files.main_copies()

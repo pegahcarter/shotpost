@@ -5,7 +5,7 @@ import hashlib
 import itertools
 import shutil
 
-RECORD = "written.sha256"  # in a build folder: the project file as the build left it
+RECORD = "written.sha256"  # in a build folder: the fingerprint of the project file as the build left it, and its name
 
 
 def captions_of(project_file):
@@ -23,14 +23,19 @@ def beside(build, ending):
 
 def next_version(project):
     """(Kdenlive file, folder of the clips it plays) for the next build: video.kdenlive and build, or video-2.kdenlive
-    and build-2 if video.kdenlive isn't exactly as a build left it, and so on."""
+    and build-2 if video.kdenlive isn't exactly as a build left it, and so on. A project folder that was renamed keeps
+    the Kdenlive file it has, which still plays the clips in build."""
     for n in itertools.count(1):
         tail = f"-{n}" if n > 1 else ""
-        file, build = project / f"{project.resolve().name}{tail}.kdenlive", project / f"build{tail}"
+        build = project / f"build{tail}"
         if beside(build, ".old").exists() and not build.exists():  # a build stopped between its two renames
             beside(build, ".old").rename(build)
         record = build / RECORD
-        if not file.exists() or (record.exists() and record.read_text() == fingerprint(file)):
+        left, name = record.read_text().split(maxsplit=1) if record.exists() else ("", "")
+        file = project / name
+        if not file.is_file():  # nothing plays this build folder yet
+            file = project / f"{project.resolve().name}{tail}.kdenlive"
+        if not file.exists() or left == fingerprint(file):
             return file, build
         print(f"{file.name} may have changes made in Kdenlive, so it and its clips in {build.name} stay as they are")
 
@@ -50,6 +55,6 @@ def replacing(file, build):
     part.rename(build)
     (build / file.name).replace(file)
     shutil.copy2(build / "captions.srt", captions_of(file))
-    (build / RECORD).write_text(fingerprint(file))
+    (build / RECORD).write_text(f"{fingerprint(file)} {file.name}")
     if old.exists():
         shutil.rmtree(old)

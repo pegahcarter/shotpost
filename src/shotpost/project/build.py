@@ -162,11 +162,11 @@ def build(project, music=None, on_beat=None, opening=None):
             ("Cards", False, make_cards(video, folder, options)),
         ]
         write_srt(folder / "captions.srt", lines)
-        # the project names the clips where they will be once the folder is in place
+        inside = pathlib.Path(final.name)
         write_project(
             folder / file.name,
-            [(name, audio, [(final / f.name, *when) for f, *when in clips]) for name, audio, clips in tracks],
-            final / "captions.srt",
+            [(name, audio, [(inside / f.name, *when) for f, *when in clips]) for name, audio, clips in tracks],
+            inside / "captions.srt",
         )
     kept.drop_unused()
     print(f"\nTotal {total / FPS:.1f}s\nOpen {file} in Kdenlive. Read every caption before exporting.")
