@@ -18,6 +18,10 @@ from .web import Refused
 NOTES = "---"  # in a text file: what follows this line is for you and is never posted
 
 
+def without_notes(text):
+    return re.split(rf"^{NOTES}\s*$", text, maxsplit=1, flags=re.M)[0].strip()
+
+
 class Record:
     """posted.json: where the video went. A site that has it, or may have it, is never sent it again."""
 
@@ -56,7 +60,7 @@ def text_for(project, site):
     path = next((p for p in (project / f"post.{site.name}.txt", project / "post.txt") if p.exists()), None)
     if not path:
         raise Problem(f"{project / 'post.txt'} is missing. Write it, or run: shotpost text {project}")
-    text = re.split(rf"^{NOTES}\s*$", path.read_text(encoding="utf-8"), maxsplit=1, flags=re.M)[0].strip()
+    text = without_notes(path.read_text(encoding="utf-8"))
     if not text:
         raise Problem(f"{path} is empty")
     return text
