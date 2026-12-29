@@ -130,3 +130,17 @@ def test_a_voiceover_longer_than_the_clips_ends_over_black(project, make_clip):
     video = render.render(project.path)
     assert media.duration(video) == pytest.approx(4, abs=0.1)
     assert pixel(video, 1, 10, 10)[2] > 200 and max(pixel(video, 3, 10, 10)) < 10
+
+
+@pytest.mark.parametrize("clips", [["a.mp4"], ["a.mp4", "b.mp4"]])
+def test_a_card_fades_out_at_its_end(project, make_clip, clips):
+    for name in clips:
+        make_clip(project.raw / name, color="black")
+    shot = dict(name="eggs", kind="broll", seconds=2, card="Eggs", card_fade=1, clips=clips)
+    project.shots(shot, card_color="#00FF00")
+    video = render.render(project.path)
+    green = [pixel(video, at, 450, 200)[1] for at in (0.5, 1.25, 1.75, 1.96)]
+    assert green[0] > 200 and green == sorted(green, reverse=True)
+    assert 100 < green[1] < 220 and green[3] < 40
+    file = (project.path / "ep01.kdenlive").read_text()
+    assert '<filter in="30" out="59">' in file and '<property name="alpha">0=1;29=0</property>' in file

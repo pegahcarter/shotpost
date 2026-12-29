@@ -71,13 +71,22 @@ class Bin:
         )
 
 
-def track(index, name, audio, clips, files):
+def fade_out(frames, fade):
+    """An effect on a clip that makes it see-through over its last `fade` frames."""
+    inside = props(mlt_service="brightness", kdenlive_id="fade_to_black", level=1, alpha=f"0=1;{max(fade - 1, 1)}=0")
+    return f'<filter in="{frames - fade}" out="{frames - 1}">{inside}</filter>'
+
+
+def track(index, name, audio, clips, files, fades):
     entries, at = "", 0
     for file, start, frames in clips:
         if start > at:
             entries += f'<blank length="{start - at}"/>'
         copy, entry = files.use(file, frames, audio)
-        entries += f'<entry producer="{copy}" in="0" out="{frames - 1}">{props(kdenlive_id=entry["id"])}</entry>'
+        inside = props(kdenlive_id=entry["id"])
+        if fade := fades.get(file.name):
+            inside += fade_out(frames, fade)
+        entries += f'<entry producer="{copy}" in="0" out="{frames - 1}">{inside}</entry>'
         at = start + frames
     flag, hide = (props(kdenlive_audio_track=1), "video") if audio else ("", "audio")
     return (
@@ -130,13 +139,14 @@ def sequence(name, tracks, total, captions, fmt):
     return f'<tractor id="{name}" in="0" out="{total - 1}">{inside}</tractor>'
 
 
-def write_project(path, tracks, captions, fmt):
+def write_project(path, tracks, captions, fmt, fades):
     """Write a Kdenlive project in the Format fmt. tracks: [(name, is_audio, [(file, start_frame, frames)])], bottom first.
+    fades is {name of a file: frames it fades out over}.
     The files, captions included, are named from the folder that the project will be in, so that folder can be moved:
     Kdenlive and MLT look for relative names beside the project."""
     # Without a profile property, Kdenlive takes the size and rate from <profile>, also one it has no preset for
     name, files = f"{{{uuid.uuid4()}}}", Bin(fmt.fps)
-    body = "".join(track(index, *t, files) for index, t in enumerate(tracks))
+    body = "".join(track(index, *t, files, fades) for index, t in enumerate(tracks))
     copies = files.main_copies()
     total = max(start + frames for _, _, clips in tracks for _, start, frames in clips)
     main = "".join(

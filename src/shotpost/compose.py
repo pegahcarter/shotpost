@@ -19,8 +19,9 @@ TAGS = "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt70
 
 @dataclasses.dataclass
 class Part:
-    """One clip of the finished video. over is [(picture, first frame, frame after the last)] and said the same with the
-    text of a caption, both counted from the start of the clip. clip is None for a black picture."""
+    """One clip of the finished video. said is [(text of a caption, first frame, frame after the last)], counted from the
+    start of the clip. over is the same with a picture, followed by (first frame of the whole card, its frames, the
+    frames it fades out over). clip is None for a black picture."""
 
     fmt: Format
     clip: pathlib.Path | None
@@ -48,14 +49,27 @@ def within(pieces, start, frames):
     return [(what, a, b) for what, a, b in cut if a < b]
 
 
-def parts(video, cards, captions, total, fmt):
-    """The Parts of a video. video and cards are [(file, start, frames)], captions [(start, end, text)] in seconds.
+def parts(video, cards, captions, total, fmt, fades):
+    """The Parts of a video. video and cards are [(file, start, frames)], captions [(start, end, text)] in seconds,
+    fades {name of a card's picture: frames it fades out over}.
     If the sound goes on after the last clip, a black part follows."""
-    over = [(file, start, start + frames) for file, start, frames in cards]
+    over = [((file, start, frames, fades.get(file.name, 0)), start, start + frames) for file, start, frames in cards]
     said = [(text, round(start * fmt.fps), round(end * fmt.fps)) for start, end, text in captions]
     end = max((start + frames for _, start, frames in video), default=0)
     clips = [*video, (None, end, total - end)] if total > end else video
-    return [Part(fmt, file, frames, within(over, at, frames), within(said, at, frames)) for file, at, frames in clips]
+    return [
+        Part(
+            fmt,
+            file,
+            frames,
+            [
+                (card, a, b, (start - at, length, fade))
+                for (card, start, length, fade), a, b in within(over, at, frames)
+            ],
+            within(said, at, frames),
+        )
+        for file, at, frames in clips
+    ]
 
 
 def make_part(part, language, out):
@@ -65,13 +79,25 @@ def make_part(part, language, out):
         black = ["-f", "lavfi", "-i", f"color=black:s={fmt.width}x{fmt.height}:r={fmt.fps}"]
         clip = ["-i", part.clip] if part.clip else black
         inputs, graph, last = clip, f"[0:v]{TAGS}[v0]", "[v0]"
-        layers = [(picture, 0, 0, a, b) for picture, a, b in part.over]
+        layers = [(picture, 0, 0, a, b, card) for picture, a, b, card in part.over]
         for n, (text, a, b) in enumerate(part.said):
             picture = pathlib.Path(tmp) / f"{n}.png"
-            layers.append((picture, *caption(picture, text, fmt, language), a, b))
-        for n, (picture, x, y, a, b) in enumerate(layers, 1):
-            inputs = [*inputs, "-i", picture]
-            graph += f";{last}[{n}:v]overlay={x}:{y}:enable='between(n,{a},{b - 1})'[v{n}]"
+            layers.append((picture, *caption(picture, text, fmt, language), a, b, None))
+        for n, (picture, x, y, a, b, card) in enumerate(layers, 1):
+            layer = f"[{n}:v]"
+            if (
+                card and card[2]
+            ):  # a card that fades is made into a clip as long as the whole card, and this part of it cut out
+                first, length, fade = card
+                inputs = [*inputs, "-loop", 1, "-framerate", fmt.fps, "-t", length / fmt.fps, "-i", picture]
+                graph += (
+                    f";{layer}format=rgba,fade=t=out:s={length - fade}:n={fade}:alpha=1,"
+                    f"trim=start_frame={a - first},setpts=PTS-STARTPTS+{a}/{fmt.fps}/TB[c{n}]"
+                )
+                layer = f"[c{n}]"
+            else:
+                inputs = [*inputs, "-i", picture]
+            graph += f";{last}{layer}overlay={x}:{y}:enable='between(n,{a},{b - 1})'[v{n}]"
             last = f"[v{n}]"
         encode = [*ENCODE, "-video_track_timescale", fmt.fps * 1000]
         ffmpeg(*inputs, "-filter_complex", graph, "-map", last, "-an", "-frames:v", part.frames, *encode, out)

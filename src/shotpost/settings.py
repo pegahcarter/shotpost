@@ -27,6 +27,7 @@ class Settings:
     card_text_color: str = ""  # of a card; white with a black outline if empty, and a color given has no outline
     card_size: int = 72  # of a card's heading in a 1080p video; the text under it grows with it
     card_top: int = 0  # where a card's text starts, in pixels of a 1080p video; 0 is near the top
+    card_fade: float = 0.0  # seconds over which a card fades out at its end
     cover_at: float = -1.0  # the second of the video whose frame is the cover; below 0 means not chosen yet
     cover_title: str = ""  # as a card; the first card of the video if left out
     clips_at_once: int = 3
@@ -90,6 +91,8 @@ def load(project):
         raise Problem(f"{path}: card_size has to be 1 or more")
     if settings.card_top < 0:
         raise Problem(f"{path}: card_top can't be less than 0")
+    if settings.card_fade < 0:
+        raise Problem(f"{path}: card_fade can't be less than 0")
     if settings.on_beat < 0:
         raise Problem(f"{path}: on_beat can't be less than 0")
     if settings.on_beat and not settings.music:

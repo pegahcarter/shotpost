@@ -44,6 +44,7 @@ Only `name` and `kind` are needed.
 | `card_size` | same | The size of the heading in a 1080p video, 72 if left out. The text under it grows with it |
 | `card_top` | same | Where the card's text starts, in pixels of a 1080p video. Without it, or at 0, near the top |
 | `card_seconds` | same | How long the card stays. Without it, the whole shot |
+| `card_fade` | same | The seconds over which the card fades out at its end. Without it, or at 0, it goes at once |
 
 A build stops at a value that can't work, and prints a `NOTE` for a setting that does nothing on that kind of shot.
 
@@ -65,6 +66,7 @@ card_background = "#1F2A44"
 card_text_color = "#FDE68A"   # white with a black outline if left out
 card_size = 72
 card_top = 0                  # 0 is near the top
+card_fade = 0.5               # seconds; 0 if left out
 cover_at = 12.5               # see Cover
 cover_title = "Freeze your eggs"
 clips_at_once = 3

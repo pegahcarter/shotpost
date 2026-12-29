@@ -21,6 +21,7 @@ KEYS = (
     "card_size",
     "card_top",
     "card_seconds",
+    "card_fade",
     "clips",
 )
 NEW = """\

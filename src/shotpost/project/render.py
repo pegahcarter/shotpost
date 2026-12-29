@@ -59,7 +59,14 @@ def render(project, out=None):
         name: [(folder / clip, start, frames) for clip, start, frames in clips]
         for name, clips in timeline["tracks"].items()
     }
-    made = parts(tracks.pop("Video"), tracks.pop("Cards"), timeline["captions"], timeline["frames"], options.format)
+    made = parts(
+        tracks.pop("Video"),
+        tracks.pop("Cards"),
+        timeline["captions"],
+        timeline["frames"],
+        options.format,
+        timeline["fades"],
+    )
     sounds = [clip for track in tracks.values() for clip in track]
     fresh = compose(made, sounds, timeline["frames"], options.fps, kept, options.clips_at_once, options.language, out)
     kept.drop_unused()
