@@ -139,7 +139,8 @@ def test_a_card_fades_out_at_its_end(project, make_clip, clips):
     shot = dict(name="eggs", kind="broll", seconds=2, card="Eggs", card_fade=1, clips=clips)
     project.shots(shot, card_color="#00FF00")
     video = render.render(project.path)
-    green = [pixel(video, at, 450, 200)[1] for at in (0.5, 1.25, 1.75, 1.96)]
+    # The box's margin above the text, so no glyph of any system font covers it.
+    green = [pixel(video, at, 540, 160)[1] for at in (0.5, 1.25, 1.75, 1.96)]
     assert green[0] > 200 and green == sorted(green, reverse=True)
     assert 100 < green[1] < 220 and green[3] < 40
     file = (project.path / "ep01.kdenlive").read_text()
