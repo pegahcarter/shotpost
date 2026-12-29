@@ -1,6 +1,6 @@
 [project]
 name = "shotpost"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turn phone clips into finished short videos: fit, crop, caption, cut to the beat and post. No GPU, no paid services."
 readme = "README.md"
 license = "MIT"
