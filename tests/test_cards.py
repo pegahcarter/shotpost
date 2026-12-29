@@ -41,3 +41,54 @@ def test_a_card_covers_all_clips_of_its_shot_or_the_seconds_given(project, make_
 def test_a_color_that_cannot_be_read_is_named():
     with pytest.raises(Problem, match='eggs: card_color "greenish"'):
         cards.check_color("greenish", "eggs")
+
+
+def colors(picture):
+    from PIL import Image
+
+    with Image.open(picture) as img:
+        return {(r, g, b) for _, (r, g, b, a) in img.getcolors(1 << 20) if a == 255}
+
+
+def box(picture):
+    from PIL import Image
+
+    with Image.open(picture) as img:
+        return img.getbbox()
+
+
+def draw(path, text="A heading", **style):
+    cards.card(path, text, "#C2410C", "#1F2A44", Format(1080, 30), **style)
+    return path
+
+
+def test_text_is_white_with_a_black_outline_unless_it_has_a_color(tmp_path):
+    assert {(255, 255, 255), (0, 0, 0)} <= colors(draw(tmp_path / "plain.png"))
+    own = colors(draw(tmp_path / "own.png", text_color="#00FF00"))
+    assert (0, 255, 0) in own and not own & {(255, 255, 255), (0, 0, 0)}
+
+
+def test_a_line_break_in_the_text_ends_a_line(tmp_path):
+    one, two = box(draw(tmp_path / "one.png")), box(draw(tmp_path / "two.png", "A\nheading"))
+    assert two[3] - two[1] > one[3] - one[1]
+    assert two[2] - two[0] < one[2] - one[0]
+
+
+@pytest.mark.parametrize("where", ["shot", "settings"])
+def test_a_shot_or_the_settings_give_the_look_of_a_card(project, make_clip, where):
+    make_clip(project.raw / "a.mp4")
+    look = dict(card_text_color="#00FF00", card_size=100, card_top=400)
+    shot = dict(name="eggs", kind="broll", seconds=1, card="Eggs", clips=["a.mp4"])
+    project.shots(shot | (look if where == "shot" else {}), **(look if where == "settings" else {}))
+    _, folder = project.build()
+    picture = next(folder.glob("card_*.png"))
+    assert (0, 255, 0) in colors(picture)
+    assert box(picture)[1] == 400 - 14  # the box starts a little above the text
+
+
+@pytest.mark.parametrize("name, value", [("card_text_color", "greenish"), ("card_size", 0), ("card_top", -1)])
+def test_a_look_that_cannot_be_drawn_stops_the_build(project, make_clip, name, value):
+    make_clip(project.raw / "a.mp4")
+    project.shots(dict(name="eggs", kind="broll", card="Eggs", clips=["a.mp4"], **{name: value}))
+    with pytest.raises(Problem, match=f"eggs: {name}"):
+        project.build()

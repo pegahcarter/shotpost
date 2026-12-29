@@ -29,23 +29,25 @@ def font(size, language="en"):
     return ImageFont.load_default(size)
 
 
-def check_color(color, where):
+def check_color(color, where, name="card_color"):
     from PIL import ImageColor
 
     try:
         ImageColor.getrgb(color)
     except ValueError:
-        raise Problem(f'{where}: card_color "{color}" should be a color such as #C2410C')
+        raise Problem(f'{where}: {name} "{color}" should be a color such as #C2410C')
 
 
 def wrap(draw, text, face, widest):
-    lines = [""]
-    for word in text.split():
-        trial = f"{lines[-1]} {word}".strip()
-        if draw.textlength(trial, font=face) > widest and lines[-1]:
-            lines.append(word)
-        else:
-            lines[-1] = trial
+    lines = []
+    for given in text.strip().split("\n"):  # a line break in the text always ends a line
+        lines.append("")
+        for word in given.split():
+            trial = f"{lines[-1]} {word}".strip()
+            if draw.textlength(trial, font=face) > widest and lines[-1]:
+                lines.append(word)
+            else:
+                lines[-1] = trial
     return lines
 
 
@@ -68,13 +70,14 @@ def caption(path, text, fmt, language="en"):
     return (fmt.width - size[0]) // 2, fmt.height - round(CAPTION_BOTTOM[fmt.horizontal] * fmt.scale) - size[1]
 
 
-def card(path, text, color, background, fmt, top=None, larger=1):
-    """Write a transparent picture with text from `top` down. " | " in text ends the heading and each part after it."""
+def card(path, text, color, background, fmt, top=None, larger=1, text_color=""):
+    """Write a transparent picture with text from `top` down. " | " in text ends the heading and each part after it.
+    The text is white with a black outline, or plain text_color if one is given."""
     from PIL import Image, ImageDraw
 
     img, scale = Image.new("RGBA", (fmt.width, fmt.height), (0, 0, 0, 0)), fmt.scale
     draw, middle, y = ImageDraw.Draw(img), fmt.width / 2, (top or TOP[fmt.horizontal]) * scale
-    edge = round(3 * scale)
+    edge = 0 if text_color else round(3 * scale)
     for n, part in enumerate(part.strip() for part in text.split("|")):
         size = round(SIZES[min(n, len(SIZES) - 1)] * larger * scale)
         face, step = font(size), int(size * 1.3)
@@ -86,7 +89,15 @@ def card(path, text, color, background, fmt, top=None, larger=1):
             fill=background if n else color,
         )
         for line in lines:
-            draw.text((middle, y), line, font=face, fill="white", anchor="ma", stroke_width=edge, stroke_fill="black")
+            draw.text(
+                (middle, y),
+                line,
+                font=face,
+                fill=text_color or "white",
+                anchor="ma",
+                stroke_width=edge,
+                stroke_fill="black",
+            )
             y += step
         y += 40 * scale
     img.save(path)

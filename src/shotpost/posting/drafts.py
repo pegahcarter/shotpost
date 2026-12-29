@@ -80,6 +80,7 @@ def write_drafts(project, sites, replace=False):
     shots, options = read_shots(project), settings.load(project)
     cards = " ".join(shot.get("card") or "" for shot in shots)
     heading = options.cover_title or next((shot["card"] for shot in shots if shot.get("card")), "")
+    heading = " ".join(heading.split())  # a card's line breaks are for the picture only
     words = spoken(project, shots)
     said = sentences(words) or [heading.split("|")[0].strip() or project.resolve().name]
     if len(said[0]) > LONGEST_TITLE and heading:

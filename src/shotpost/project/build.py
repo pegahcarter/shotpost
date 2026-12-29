@@ -10,7 +10,7 @@ from .. import cache, settings
 from ..beats import beat_times, snap
 from ..cache import Kept, fitted, heard
 from ..captions import caption_lines, spread, write_srt
-from ..cards import card, check_color
+from ..cards import SIZES, card, check_color
 from ..errors import Problem
 from ..files import need_files
 from ..kdenlive import write_project
@@ -43,10 +43,17 @@ def check(project, rows, options):
     for r in rows:
         if r["kind"] == "voice" and r.get("seconds"):
             print(f"NOTE {r['name']}: seconds has no effect on a voiceover, it lasts as long as the speech")
-        if r.get("card_color"):
-            check_color(r["card_color"], r["name"])
+        for name in ("card_color", "card_text_color"):
+            if color := r.get(name) or getattr(options, name):
+                check_color(color, r["name"], name)
+        if number(r, "card_size", options.card_size, r["name"]) < 1:
+            raise Problem(f"{r['name']}: card_size has to be 1 or more")
+        if number(r, "card_top", options.card_top, r["name"]) < 0:
+            raise Problem(f"{r['name']}: card_top can't be less than 0")
         if number(r, "card_seconds", 1, r["name"]) <= 0:
             raise Problem(f"{r['name']}: card_seconds has to be more than 0")
+        if number(r, "card_fade", options.card_fade, r["name"]) < 0:
+            raise Problem(f"{r['name']}: card_fade can't be less than 0")
         if r["kind"] != "broll" and len(r["clips"]) > 1:
             raise Problem(f"{r['name']}: a {r['kind']} shot has one clip, and this one has {len(r['clips'])}")
     voices = [r for r in rows if r["kind"] == "voice"]
@@ -102,8 +109,9 @@ def captions(project, spoken, kept, options):
     return lines
 
 
-def make_cards(video, folder, options):
-    """[(picture, start, frames)] for the shots that have a card. A shot of several clips has one card over all of them."""
+def make_cards(video, folder, options, fades):
+    """[(picture, start, frames)] for the shots that have a card. A shot of several clips has one card over all of them.
+    fades gets {picture's name: frames it fades out over} for the cards that fade."""
     spans = {}
     for clip in video:
         first, length = spans.get(clip.item["name"], (clip, 0))
@@ -113,9 +121,21 @@ def make_cards(video, folder, options):
         if clip.item.get("card"):
             out = folder / f"card_{clip.file.stem}.png"
             color = clip.item.get("card_color") or options.card_color
-            card(out, clip.item["card"], color, options.card_background, options.format)
+            card(
+                out,
+                clip.item["card"],
+                color,
+                options.card_background,
+                options.format,
+                top=number(clip.item, "card_top", options.card_top),
+                larger=number(clip.item, "card_size", options.card_size) / SIZES[0],
+                text_color=clip.item.get("card_text_color") or options.card_text_color,
+            )
             seconds = number(clip.item, "card_seconds", 0)
-            made.append((out, clip.start, min(frames, max(round(seconds * options.fps), 1)) if seconds else frames))
+            shown = min(frames, max(round(seconds * options.fps), 1)) if seconds else frames
+            if fade := round(number(clip.item, "card_fade", options.card_fade) * options.fps):
+                fades[out.name] = min(fade, shown)
+            made.append((out, clip.start, shown))
     return made
 
 
@@ -156,7 +176,7 @@ def build(project):
         lines = spread(captions(project, spoken, kept, options))
         total = max(clip.start + clip.frames for clip in [*video, *spoken])
 
-        tracks = []
+        tracks, fades = [], {}
         if options.music:
             song = folder / "music.wav"
             music_track(options.music, [(clip.file, clip.start) for clip in spoken], total, options.fps, song)
@@ -169,11 +189,11 @@ def build(project):
             ("Voiceover", True, on_track([voice] if voice else [])),
             ("Voice", True, on_track(talks)),
             ("Video", False, on_track(video)),
-            ("Cards", False, make_cards(video, folder, options)),
+            ("Cards", False, make_cards(video, folder, options, fades)),
         ]
         write_srt(folder / "captions.srt", lines)
         played = {name: [(f.name, *when) for f, *when in clips] for name, _, clips in tracks}
-        timeline = {"made_from": now, "frames": total, "tracks": played, "captions": lines}
+        timeline = {"made_from": now, "frames": total, "tracks": played, "fades": fades, "captions": lines}
         (folder / TIMELINE).write_text(json.dumps(timeline, indent=1), "utf-8")
         inside = pathlib.Path(final.name)
         write_project(
@@ -181,6 +201,7 @@ def build(project):
             [(name, audio, [(inside / f.name, *when) for f, *when in clips]) for name, audio, clips in tracks],
             inside / "captions.srt",
             options.format,
+            fades,
         )
     kept.drop_unused()
     print(
