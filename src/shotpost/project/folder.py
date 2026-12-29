@@ -8,7 +8,21 @@ from ..files import save
 from ..shotlist import EDITS, check_kinds
 
 KINDS = "talk", "broll", "voice", "photo"
-KEYS = "name", "kind", "script", "seconds", "weight", *EDITS, "card", "card_color", "card_seconds", "clips"
+KEYS = (
+    "name",
+    "kind",
+    "script",
+    "seconds",
+    "weight",
+    *EDITS,
+    "card",
+    "card_color",
+    "card_text_color",
+    "card_size",
+    "card_top",
+    "card_seconds",
+    "clips",
+)
 NEW = """\
 # Settings for the whole video. Take the # away from a line to use it.
 # orientation = "horizontal"   # vertical if left out

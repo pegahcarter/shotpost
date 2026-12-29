@@ -7,7 +7,7 @@ import pathlib
 import tempfile
 
 from .. import settings
-from ..cards import card, font
+from ..cards import SIZES, card, font
 from ..errors import Problem
 from ..media import ffmpeg
 from .build import TIMELINE
@@ -78,7 +78,16 @@ def cover(project):
         with Image.open(picture) as img:
             made = img.convert("RGBA")
         if title:
-            card(text, title, options.card_color, options.card_background, fmt, TITLE_TOP[fmt.horizontal], 1.35)
+            card(
+                text,
+                title,
+                options.card_color,
+                options.card_background,
+                fmt,
+                top=TITLE_TOP[fmt.horizontal],
+                larger=1.35 * options.card_size / SIZES[0],
+                text_color=options.card_text_color,
+            )
             with Image.open(text) as img:
                 made.alpha_composite(img)
         made.convert("RGB").save(out, quality=93)

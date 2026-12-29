@@ -40,6 +40,9 @@ Only `name` and `kind` are needed.
 | `from` | broll | Where the kept part starts, in seconds of the original clip. Without it, both ends are trimmed |
 | `card` | talk, broll, photo | Text over the picture: `"Heading \| text under it \| small print"` |
 | `card_color` | same | The color behind the heading, such as `"#C2410C"` |
+| `card_text_color` | same | The color of the card's text, which then has no outline. Without it, white with a black outline |
+| `card_size` | same | The size of the heading in a 1080p video, 72 if left out. The text under it grows with it |
+| `card_top` | same | Where the card's text starts, in pixels of a 1080p video. Without it, or at 0, near the top |
 | `card_seconds` | same | How long the card stays. Without it, the whole shot |
 
 A build stops at a value that can't work, and prints a `NOTE` for a setting that does nothing on that kind of shot.
@@ -59,6 +62,9 @@ language = "en"               # of the speech
 speech_model = "small.en"     # "small" for other languages
 card_color = "#C2410C"
 card_background = "#1F2A44"
+card_text_color = "#FDE68A"   # white with a black outline if left out
+card_size = 72
+card_top = 0                  # 0 is near the top
 cover_at = 12.5               # see Cover
 cover_title = "Freeze your eggs"
 clips_at_once = 3

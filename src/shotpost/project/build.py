@@ -10,7 +10,7 @@ from .. import cache, settings
 from ..beats import beat_times, snap
 from ..cache import Kept, fitted, heard
 from ..captions import caption_lines, spread, write_srt
-from ..cards import card, check_color
+from ..cards import SIZES, card, check_color
 from ..errors import Problem
 from ..files import need_files
 from ..kdenlive import write_project
@@ -43,8 +43,13 @@ def check(project, rows, options):
     for r in rows:
         if r["kind"] == "voice" and r.get("seconds"):
             print(f"NOTE {r['name']}: seconds has no effect on a voiceover, it lasts as long as the speech")
-        if r.get("card_color"):
-            check_color(r["card_color"], r["name"])
+        for name in ("card_color", "card_text_color"):
+            if color := r.get(name) or getattr(options, name):
+                check_color(color, r["name"], name)
+        if number(r, "card_size", options.card_size, r["name"]) < 1:
+            raise Problem(f"{r['name']}: card_size has to be 1 or more")
+        if number(r, "card_top", options.card_top, r["name"]) < 0:
+            raise Problem(f"{r['name']}: card_top can't be less than 0")
         if number(r, "card_seconds", 1, r["name"]) <= 0:
             raise Problem(f"{r['name']}: card_seconds has to be more than 0")
         if r["kind"] != "broll" and len(r["clips"]) > 1:
@@ -113,7 +118,16 @@ def make_cards(video, folder, options):
         if clip.item.get("card"):
             out = folder / f"card_{clip.file.stem}.png"
             color = clip.item.get("card_color") or options.card_color
-            card(out, clip.item["card"], color, options.card_background, options.format)
+            card(
+                out,
+                clip.item["card"],
+                color,
+                options.card_background,
+                options.format,
+                top=number(clip.item, "card_top", options.card_top),
+                larger=number(clip.item, "card_size", options.card_size) / SIZES[0],
+                text_color=clip.item.get("card_text_color") or options.card_text_color,
+            )
             seconds = number(clip.item, "card_seconds", 0)
             made.append((out, clip.start, min(frames, max(round(seconds * options.fps), 1)) if seconds else frames))
     return made
