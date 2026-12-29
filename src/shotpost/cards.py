@@ -39,13 +39,15 @@ def check_color(color, where):
 
 
 def wrap(draw, text, face, widest):
-    lines = [""]
-    for word in text.split():
-        trial = f"{lines[-1]} {word}".strip()
-        if draw.textlength(trial, font=face) > widest and lines[-1]:
-            lines.append(word)
-        else:
-            lines[-1] = trial
+    lines = []
+    for given in text.strip().split("\n"):  # a line break in the text always ends a line
+        lines.append("")
+        for word in given.split():
+            trial = f"{lines[-1]} {word}".strip()
+            if draw.textlength(trial, font=face) > widest and lines[-1]:
+                lines.append(word)
+            else:
+                lines[-1] = trial
     return lines
 
 

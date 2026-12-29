@@ -41,3 +41,21 @@ def test_a_card_covers_all_clips_of_its_shot_or_the_seconds_given(project, make_
 def test_a_color_that_cannot_be_read_is_named():
     with pytest.raises(Problem, match='eggs: card_color "greenish"'):
         cards.check_color("greenish", "eggs")
+
+
+def box(picture):
+    from PIL import Image
+
+    with Image.open(picture) as img:
+        return img.getbbox()
+
+
+def draw(path, text="A heading", **style):
+    cards.card(path, text, "#C2410C", "#1F2A44", Format(1080, 30), **style)
+    return path
+
+
+def test_a_line_break_in_the_text_ends_a_line(tmp_path):
+    one, two = box(draw(tmp_path / "one.png")), box(draw(tmp_path / "two.png", "A\nheading"))
+    assert two[3] - two[1] > one[3] - one[1]
+    assert two[2] - two[0] < one[2] - one[0]

@@ -44,6 +44,8 @@ Only `name` and `kind` are needed.
 
 A build stops at a value that can't work, and prints a `NOTE` for a setting that does nothing on that kind of shot.
 
+A long line on a card wraps by itself. To choose where it breaks, put `\n` in the text, as in `card = "Freeze\nyour eggs"`.
+
 ## Settings
 
 ```toml

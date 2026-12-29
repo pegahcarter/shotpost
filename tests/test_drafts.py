@@ -72,3 +72,9 @@ def test_only_the_sites_you_name(write):
 
 def test_no_words_at_all_still_gives_a_title(write):
     assert write(script="")["youtube"].startswith("Freeze your eggs")
+
+
+def test_a_line_break_in_a_card_stays_out_of_the_title(project):
+    project.shots(dict(name="opening", kind="talk", card="Freeze\nyour eggs"))
+    drafts.write_drafts(project.path, ALL)
+    assert (project.path / "post.youtube.txt").read_text().startswith("Freeze your eggs")
